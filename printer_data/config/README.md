@@ -5,6 +5,25 @@ Backup provided by [Klipper-Backup](https://github.com/Staubgeborener/Klipper-Ba
 
 ---
 
+## Folder layout
+
+```
+printer.cfg              includes, [constants], MCUs, [printer], steppers + drivers, SAVE_CONFIG
+chordata.cfg (link), chordata_settings.cfg, accel_homing.cfg, mainsail.cfg (link)
+                         installer-managed, must stay in this folder
+components/              hardware, one topic per file
+  toolhead.cfg bed.cfg fans.cfg sensors.cfg input_shaper.cfg
+  probe/                 common.cfg + klicky.cfg (active) / tap.cfg (retired)
+  brush/                 brush, purge bucket, park position
+  motors/                TMC autotune; archived sensorless homing (not included)
+  leds/                  case lights, Stealthburner LEDs, disco stick
+macros/                  general macros; macros/print/ = print lifecycle
+plugins/                 Shake&Tune config + data of Shake&Tune, Chordata, accel_homing
+legacy/                  retired config, not included
+```
+
+---
+
 ## Kalico Features in Use
 
 | Feature | Description |
@@ -67,17 +86,17 @@ Backup provided by [Klipper-Backup](https://github.com/Staubgeborener/Klipper-Ba
 
 | Macro | File | Description |
 |---|---|---|
-| `PRINT_START` | `macros/print_start.cfg` | Full print start sequence: clears any stale pause flag (`CLEAR_PAUSE` — a pause left over from an idle-time `M600`/manual pause would otherwise silently no-op a real pause later in the print), homes axes, heats bed non-blocking with live progress (`_HEAT_BED_WAIT`, see `macros/heatsoak.cfg`), heats nozzle to probe temp (150°C). If `BED_TEMP > bed_temp_high` (90°C): starts nevermore fan and heatsoaks for up to `heatsoak_minutes` with the auxiliary fan running (`heatsoak_aux_fan_speed`, off once done). Cleans nozzle, homes Z, levels gantry (`Z_TILT_ADJUST`), cleans again, homes Z, maps adaptive bed mesh, heats to print temp (parked), final clean, `SQUIGGLY_PURGE`. Parameters: `BED=` (bed temp °C), `EXTRUDER=` (extruder temp °C). |
-| `_HEAT_BED_WAIT` / `_HEATSOAK_WAIT` | `macros/heatsoak.cfg` | Shared non-blocking poll-wait machinery (`_POLL_WAIT`/`_POLL_TICK`) used by `PRINT_START`'s bed-heat and heatsoak steps — live display progress instead of a frozen message during a blocking `M190`-style wait. `_HEAT_BED_WAIT` ends with a real `M190` as a guarantee (near-instant if already at temp); `_HEATSOAK_WAIT` runs the auxiliary fan and stops early if the chamber reaches target. |
-| `PRINT_END` | `macros/print_end.cfg` | Print end sequence: retracts `purge_line_tip` mm, turns off heaters and fans, clears bed mesh, moves to the fixed presentation height `max_z - end_z_clearance` (never moving down through a taller print — only raises by `end_z_raise` in that case), cleans nozzle without raising Z back up (`RETURN=0`), disables motors, turns off case light and nevermore. |
-| `SQUIGGLY_PURGE` | `macros/squiggly_purge.cfg` | Draws a sinusoidal purge/prime line adaptively positioned near the print area. Third-party macro ([source](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)); height/width/length/margin/flow/tip come from `_VARIABLES` (`purge_line_*`), everything else uses its defaults. Called with `LINE_WIDTH` set (solver mode) so the macro sizes the path itself instead of a fixed path length — keeps height/width under its 0.75 adhesion limit regardless of purge amount. |
+| `PRINT_START` | `macros/print/print_start.cfg` | Full print start sequence: clears any stale pause flag (`CLEAR_PAUSE` — a pause left over from an idle-time `M600`/manual pause would otherwise silently no-op a real pause later in the print), homes axes, heats bed non-blocking with live progress (`_HEAT_BED_WAIT`, see `macros/print/heatsoak.cfg`), heats nozzle to probe temp (150°C). If `BED_TEMP > bed_temp_high` (90°C): starts nevermore fan and heatsoaks for up to `heatsoak_minutes` with the auxiliary fan running (`heatsoak_aux_fan_speed`, off once done). Cleans nozzle, homes Z, levels gantry (`Z_TILT_ADJUST`), cleans again, homes Z, maps adaptive bed mesh, heats to print temp (parked), final clean, `SQUIGGLY_PURGE`. Parameters: `BED=` (bed temp °C), `EXTRUDER=` (extruder temp °C). |
+| `_HEAT_BED_WAIT` / `_HEATSOAK_WAIT` | `macros/print/heatsoak.cfg` | Shared non-blocking poll-wait machinery (`_POLL_WAIT`/`_POLL_TICK`) used by `PRINT_START`'s bed-heat and heatsoak steps — live display progress instead of a frozen message during a blocking `M190`-style wait. `_HEAT_BED_WAIT` ends with a real `M190` as a guarantee (near-instant if already at temp); `_HEATSOAK_WAIT` runs the auxiliary fan and stops early if the chamber reaches target. |
+| `PRINT_END` | `macros/print/print_end.cfg` | Print end sequence: retracts `purge_line_tip` mm, turns off heaters and fans, clears bed mesh, moves to the fixed presentation height `max_z - end_z_clearance` (never moving down through a taller print — only raises by `end_z_raise` in that case), cleans nozzle without raising Z back up (`RETURN=0`), disables motors, turns off case light and nevermore. |
+| `SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | Draws a sinusoidal purge/prime line adaptively positioned near the print area. Third-party macro ([source](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)); height/width/length/margin/flow/tip come from `_VARIABLES` (`purge_line_*`), everything else uses its defaults. Called with `LINE_WIDTH` set (solver mode) so the macro sizes the path itself instead of a fixed path length — keeps height/width under its 0.75 adhesion limit regardless of purge amount. |
 
 ### Toolhead
 
 | Macro | File | Description |
 |---|---|---|
-| `PARK` | `macros/park.cfg` | Moves the toolhead safely to the brush/park position at the rear of the bed. Raises Z by `Z_HOP` (default: `park_z_hop`) first, then navigates with a safe approach to avoid collisions near the rear. Homes if needed. Parameters: `Z_HOP=` (mm to raise before moving). |
-| `CLEAN_NOZZLE` | `macros/clean_nozzle.cfg` | Cleans the nozzle on the brush. Supports a linear wipe mode and a circular arc scrub mode, configurable via `_VARIABLES`. Optionally purges filament before wiping. Parameters: `PURGE=` (mm to purge), `CLEAN=` (target temp °C), `RETURN=` (raise Z after cleaning, default 1). |
+| `PARK` | `components/brush/park.cfg` | Moves the toolhead safely to the brush/park position at the rear of the bed. Raises Z by `Z_HOP` (default: `park_z_hop`) first, then navigates with a safe approach to avoid collisions near the rear. Homes if needed. Parameters: `Z_HOP=` (mm to raise before moving). |
+| `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | Cleans the nozzle on the brush. Supports a linear wipe mode and a circular arc scrub mode, configurable via `_VARIABLES`. Optionally purges filament before wiping. Parameters: `PURGE=` (mm to purge), `CLEAN=` (target temp °C), `RETURN=` (raise Z after cleaning, default 1). |
 
 ### Homing
 
@@ -104,18 +123,18 @@ All status macros activate matching effects on the StealthBurner logo, StealthBu
 | `STATUS_CLEANING` | `macros/lighting_control.cfg` | Sets LEDs to cleaning state (blue). |
 | `STATUS_LEVELING` | `macros/lighting_control.cfg` | Sets LEDs to gantry leveling state (purple). |
 | `STATUS_MESHING` | `macros/lighting_control.cfg` | Sets LEDs to bed mesh state (lime). |
-| `CASE_LIGHT_ON` | `components/case_lights.cfg` | Turns on the case lighting at full brightness. |
-| `CASE_LIGHT_OFF` | `components/case_lights.cfg` | Turns off the case lighting. |
-| `CASE_LIGHT_TOGGLE` | `components/case_lights.cfg` | Toggles the case lighting on/off. |
+| `CASE_LIGHT_ON` | `components/leds/case_lights.cfg` | Turns on the case lighting at full brightness. |
+| `CASE_LIGHT_OFF` | `components/leds/case_lights.cfg` | Turns off the case lighting. |
+| `CASE_LIGHT_TOGGLE` | `components/leds/case_lights.cfg` | Toggles the case lighting on/off. |
 
 ### Pause & Resume
 
 | Macro | File | Description |
 |---|---|---|
-| `PAUSE` | `macros/pause_resume.cfg` | Pauses the print, saves current fan speeds (part cooling + auxiliary), parks the toolhead, and turns off fans. |
-| `RESUME` | `macros/pause_resume.cfg` | Cleans the nozzle, restores the saved toolhead position, restores fan speeds, and resumes the print. |
-| `CANCEL_PRINT` | `macros/pause_resume.cfg` | Cancels the print. Runs the full `PRINT_END` sequence if the printer is homed, otherwise just turns off heaters and motors. |
-| `M600` | `macros/pause_resume.cfg` | Filament change command. Pauses the print and prompts the user to change filament. Resume via Mainsail or `RESUME`. |
+| `PAUSE` | `macros/print/pause_resume.cfg` | Pauses the print, saves current fan speeds (part cooling + auxiliary), parks the toolhead, and turns off fans. |
+| `RESUME` | `macros/print/pause_resume.cfg` | Cleans the nozzle, restores the saved toolhead position, restores fan speeds, and resumes the print. |
+| `CANCEL_PRINT` | `macros/print/pause_resume.cfg` | Cancels the print. Runs the full `PRINT_END` sequence if the printer is homed, otherwise just turns off heaters and motors. |
+| `M600` | `macros/print/pause_resume.cfg` | Filament change command. Pauses the print and prompts the user to change filament. Resume via Mainsail or `RESUME`. |
 
 ### Filament
 
@@ -139,15 +158,19 @@ All status macros activate matching effects on the StealthBurner logo, StealthBu
 
 | Macro | File | Description |
 |---|---|---|
-| `_VARIABLES` | `macros/_variables.cfg` | Central configuration store for all positions, speeds, temperatures, and feature flags. All macros read from here — edit this file to tune printer behaviour without touching individual macros. Values marked `[live]` can instead be overridden at runtime, see below. |
+| `_MOTION` | `macros/_motion.cfg` | Travel speeds/accel and `park_z_hop`, used by most macros. |
+| `_BRUSH` | `components/brush/_variables.cfg` | Brush, purge bucket, park position, `rear_safe_y`, wipe and circle-scrub settings. |
+| `_PROBE` | `components/probe/klicky.cfg` | Probe type, `probe_temp`, commissioning guard. |
+| `_MESH_CHECK` | `components/probe/common.cfg` | `BED_MESH_CHECK` limits. |
+| `_HEAT` / `_PAUSE` / `_FILAMENT` / `_PURGE_LINE` / `_PRINT_END` | top of their macro file | Heating/heatsoak, pause, filament/purge, purge line, print end settings. |
 
-Cleaning/purge/mesh-check/heatsoak values marked `[live]` in `_variables.cfg` (wipe, circular scrub, purge, `SQUIGGLY_PURGE`, `BED_MESH_CHECK` thresholds, heatsoak aux fan speed) can be changed without editing files or restarting:
+Since 2026-12-10 there is no central variable file any more: each group of values sits next to the macros that use it (old file: `legacy/_variables_until_20261210.cfg`). Values marked `[live]` (wipe, circle scrub, purge, `SQUIGGLY_PURGE`, `BED_MESH_CHECK` limits, heatsoak) can be changed without editing files or restarting:
 
 ```
 SAVE_VARIABLE VARIABLE=wipe_spd VALUE=180
 ```
 
-The override persists across restarts in `saved_variables.cfg` (via Klipper's built-in `[save_variables]`) and takes priority over the `_variables.cfg` default. To go back to the default, either edit `_variables.cfg` after removing the override from `saved_variables.cfg`, or `SAVE_VARIABLE` the original value back.
+The override persists across restarts in `saved_variables.cfg` (Klipper's `[save_variables]`) and takes priority over the macro default. To go back to the default, remove the line from `saved_variables.cfg` and restart. `saved_variables.cfg` also holds `parked_rear` (homing order, see `components/probe/klicky.cfg`).
 
 ### Diagnostics
 
