@@ -1,0 +1,10 @@
+{
+  "config": "/home/nolicx/printer_data/config/printer.cfg",
+  "reason": "--no-restart",
+  "repo": "/home/nolicx/klipper",
+  "restart_attempted": false,
+  "service": "klipper.service",
+  "status": "skipped",
+  "updated_utc": "2026-11-20T12:42:01.257758+00:00",
+  "version": 1
+}

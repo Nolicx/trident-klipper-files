@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "status": "skipped",
+  "service": "moonraker.service",
+  "config": "/home/nolicx/printer_data/config/moonraker.conf",
+  "instance": "506e24c367351399",
+  "registration_sha256": "96404de2e3dd7fa20ecd495359c533c48c85c870e511539fc723ce4f4209a947",
+  "process": {
+    "pid": 1590,
+    "start_time": "2238",
+    "service": "moonraker.service",
+    "service_scope": "system"
+  },
+  "reason": "--no-restart"
+}
