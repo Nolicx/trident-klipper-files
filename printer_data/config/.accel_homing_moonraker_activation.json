@@ -4,10 +4,10 @@
   "service": "moonraker.service",
   "config": "/home/nolicx/printer_data/config/moonraker.conf",
   "instance": "506e24c367351399",
-  "registration_sha256": "96404de2e3dd7fa20ecd495359c533c48c85c870e511539fc723ce4f4209a947",
+  "registration_sha256": "20264f86e3d9b323d509f871c86df5141d34a55a73e91217e8634d5188a6aa0c",
   "process": {
-    "pid": 1590,
-    "start_time": "2238",
+    "pid": 1468,
+    "start_time": "2174",
     "service": "moonraker.service",
     "service_scope": "system"
   },
