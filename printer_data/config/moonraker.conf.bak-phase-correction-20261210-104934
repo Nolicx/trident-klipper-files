@@ -1,0 +1,132 @@
+[server]
+host: 0.0.0.0
+port: 7125
+klippy_uds_address: /home/nolicx/printer_data/comms/klippy.sock
+
+[authorization]
+trusted_clients:
+    192.168.0.0/16
+    10.0.0.0/8
+    127.0.0.0/8
+    169.254.0.0/16
+    172.16.0.0/12
+    FC00::/7
+    FE80::/10
+    ::1/128
+cors_domains:
+    *.lan
+    *.local
+    *://localhost
+    *://localhost:*
+    *://my.mainsail.xyz
+    *://app.fluidd.xyz
+    
+[octoprint_compat]
+
+[history]
+
+[update_manager]
+channel: dev
+refresh_interval: 168
+
+[update_manager mainsail]
+path: /home/nolicx/mainsail
+repo: mainsail-crew/mainsail
+channel: stable
+type: web
+persistent_files:
+    config.json
+
+[update_manager mainsail-config]
+managed_services: klipper
+origin: https://github.com/mainsail-crew/mainsail-config.git
+path: /home/nolicx/mainsail-config
+primary_branch: master
+type: git_repo
+
+[update_manager klipper_tmc_autotune]
+type: git_repo
+channel: dev
+path: ~/klipper_tmc_autotune
+origin: https://github.com/andrewmcgr/klipper_tmc_autotune.git
+managed_services: klipper
+primary_branch: main
+install_script: install.sh
+## Klippain Shake&Tune automatic update management
+[update_manager Klippain-ShakeTune]
+type: git_repo
+origin: https://github.com/Frix-x/klippain-shaketune.git
+path: ~/klippain_shaketune
+virtualenv: /home/nolicx/klippy-env
+requirements: requirements.txt
+system_dependencies: system-dependencies.json
+primary_branch: main
+managed_services: klipper
+
+# Crowsnest update_manager entry
+[update_manager crowsnest]
+type: git_repo
+path: ~/crowsnest
+origin: https://github.com/mainsail-crew/crowsnest.git
+managed_services: crowsnest
+install_script: tools/pkglist.sh
+
+
+[update_manager led_effect]
+type: git_repo
+path: ~/klipper-led_effect
+origin: https://github.com/julianschill/klipper-led_effect.git
+is_system_service: False
+
+[update_manager klipper-backup]
+type: git_repo
+path: ~/klipper-backup
+origin: https://github.com/Staubgeborener/klipper-backup.git
+managed_services: moonraker
+primary_branch: main
+
+[update_manager klipper]
+channel: dev
+# Kalico (KalicoCrew/kalico, branch main): Moonraker hard-codes the Klipper3d
+# origin here and can not override it, so it reports "unofficial remote".
+# Updates still pull from the local origin (Kalico). Never use Recover/Repair
+# for klipper (would re-clone mainline). Prefer ~/ukam/ukam.sh (also flashes MCUs).
+report_anomalies: False
+
+[update_manager update_klipper_and_mcus]
+type: git_repo
+primary_branch: main
+path: ~/ukam
+origin: https://github.com/fbeauKmi/update_klipper_and_mcus.git
+is_system_service: False
+
+# HelixScreen Update Manager
+# Added by HelixScreen installer - enables one-click updates from Mainsail/Fluidd
+# NOTE: type: web is used instead of type: zip as a workaround for
+# mainsail-crew/mainsail#2444 (zip type always shows UP-TO-DATE).
+# A systemd path unit handles service restart after Moonraker extracts the update.
+[update_manager helixscreen]
+type: web
+channel: stable
+repo: prestonbrown/helixscreen
+path: /home/nolicx/helixscreen
+
+# accel_homing managed Moonraker update registration
+# Managed by the accelerometer homing installer.
+[update_manager accel_homing]
+type: git_repo
+channel: dev
+path: /home/nolicx/accel_homing
+origin: https://github.com/FrankRamm/accel_homing.git
+primary_branch: main
+is_system_service: False
+managed_services: klipper
+
+[chordata_web]
+
+[update_manager chordata]
+type: git_repo
+path: /home/nolicx/Chordata
+origin: https://github.com/HydrateFrequently/Chordata.git
+primary_branch: main
+managed_services: klipper moonraker
