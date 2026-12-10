@@ -10,3 +10,5 @@ printer-[0-9]*_[0-9]*.cfg
 ShakeTune_results
 adxl_results
 templates
+shaketune_results
+*.tgz
