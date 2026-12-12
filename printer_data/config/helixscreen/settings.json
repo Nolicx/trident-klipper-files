@@ -42,72 +42,6 @@
     "entries": [
       {
         "phases": {
-          "2": 47,
-          "7": 170,
-          "8": 6
-        },
-        "temp_bucket": 2,
-        "timestamp": 1795949790,
-        "total": 288,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 11,
-          "7": 162,
-          "8": 49
-        },
-        "temp_bucket": 2,
-        "timestamp": 1795950457,
-        "total": 296,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 25,
-          "7": 173,
-          "8": 64
-        },
-        "temp_bucket": 2,
-        "timestamp": 1795959150,
-        "total": 330,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 73,
-          "7": 108,
-          "8": 5
-        },
-        "temp_bucket": 2,
-        "timestamp": 1796417767,
-        "total": 388,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 26,
-          "7": 107,
-          "8": 61
-        },
-        "temp_bucket": 2,
-        "timestamp": 1796464410,
-        "total": 203,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 35,
-          "7": 151,
-          "8": 5
-        },
-        "temp_bucket": 1,
-        "timestamp": 1795879639,
-        "total": 276,
-        "window": 1
-      },
-      {
-        "phases": {
           "2": 65,
           "7": 128,
           "8": 5
@@ -204,6 +138,72 @@
         "timestamp": 1796473892,
         "total": 529,
         "window": 1
+      },
+      {
+        "phases": {
+          "2": 47,
+          "7": 170,
+          "8": 6
+        },
+        "temp_bucket": 2,
+        "timestamp": 1795949790,
+        "total": 288,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 11,
+          "7": 162,
+          "8": 49
+        },
+        "temp_bucket": 2,
+        "timestamp": 1795950457,
+        "total": 296,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 25,
+          "7": 173,
+          "8": 64
+        },
+        "temp_bucket": 2,
+        "timestamp": 1795959150,
+        "total": 330,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 73,
+          "7": 108,
+          "8": 5
+        },
+        "temp_bucket": 2,
+        "timestamp": 1796417767,
+        "total": 388,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 26,
+          "7": 107,
+          "8": 61
+        },
+        "temp_bucket": 2,
+        "timestamp": 1796464410,
+        "total": 203,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 71,
+          "7": 121,
+          "8": 22
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797070907,
+        "total": 428,
+        "window": 1
       }
     ]
   },
@@ -270,7 +270,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-12T10:13:28Z"
+          "timestamp": "2026-12-12T10:32:51Z"
         },
         "optional": []
       },
@@ -670,10 +670,10 @@
   "thermal": {
     "rates": {
       "extruder": {
-        "heat_rate": 0.6497469544410706
+        "heat_rate": 0.835191547870636
       },
       "heater_bed": {
-        "heat_rate": 2.914686679840088
+        "heat_rate": 2.5375983715057373
       }
     }
   },
