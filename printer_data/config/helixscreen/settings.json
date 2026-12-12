@@ -42,17 +42,6 @@
     "entries": [
       {
         "phases": {
-          "2": 65,
-          "7": 128,
-          "8": 5
-        },
-        "temp_bucket": 1,
-        "timestamp": 1795880729,
-        "total": 278,
-        "window": 1
-      },
-      {
-        "phases": {
           "2": 44,
           "7": 164,
           "8": 5
@@ -204,6 +193,17 @@
         "timestamp": 1797070907,
         "total": 428,
         "window": 1
+      },
+      {
+        "phases": {
+          "2": 14,
+          "7": 122,
+          "8": 22
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797071995,
+        "total": 379,
+        "window": 1
       }
     ]
   },
@@ -270,7 +270,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-12T10:32:51Z"
+          "timestamp": "2026-12-12T11:45:02Z"
         },
         "optional": []
       },
@@ -670,10 +670,10 @@
   "thermal": {
     "rates": {
       "extruder": {
-        "heat_rate": 0.835191547870636
+        "heat_rate": 0.8946651220321655
       },
       "heater_bed": {
-        "heat_rate": 2.5375983715057373
+        "heat_rate": 2.473468542098999
       }
     }
   },
