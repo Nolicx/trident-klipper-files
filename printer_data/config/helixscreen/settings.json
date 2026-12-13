@@ -42,94 +42,6 @@
     "entries": [
       {
         "phases": {
-          "2": 11,
-          "7": 107,
-          "8": 49
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796419368,
-        "total": 424,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 25,
-          "7": 108,
-          "8": 49
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796463617,
-        "total": 449,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 45,
-          "7": 124,
-          "8": 5
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796465794,
-        "total": 450,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 25,
-          "7": 124,
-          "8": 50
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796466342,
-        "total": 247,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 26,
-          "7": 191,
-          "8": 50
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796471965,
-        "total": 321,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 75,
-          "7": 181,
-          "8": 5
-        },
-        "temp_bucket": 1,
-        "timestamp": 1796473892,
-        "total": 529,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 47,
-          "7": 170,
-          "8": 6
-        },
-        "temp_bucket": 2,
-        "timestamp": 1795949790,
-        "total": 288,
-        "window": 1
-      },
-      {
-        "phases": {
-          "2": 11,
-          "7": 162,
-          "8": 49
-        },
-        "temp_bucket": 2,
-        "timestamp": 1795950457,
-        "total": 296,
-        "window": 1
-      },
-      {
-        "phases": {
           "2": 25,
           "7": 173,
           "8": 64
@@ -203,6 +115,94 @@
         "temp_bucket": 2,
         "timestamp": 1797080006,
         "total": 354,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 3,
+          "7": 121,
+          "8": 22
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797080637,
+        "total": 482,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 83,
+          "7": 122,
+          "8": 22
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797090142,
+        "total": 820,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 25,
+          "7": 108,
+          "8": 49
+        },
+        "temp_bucket": 1,
+        "timestamp": 1796463617,
+        "total": 449,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 45,
+          "7": 124,
+          "8": 5
+        },
+        "temp_bucket": 1,
+        "timestamp": 1796465794,
+        "total": 450,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 25,
+          "7": 124,
+          "8": 50
+        },
+        "temp_bucket": 1,
+        "timestamp": 1796466342,
+        "total": 247,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 26,
+          "7": 191,
+          "8": 50
+        },
+        "temp_bucket": 1,
+        "timestamp": 1796471965,
+        "total": 321,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 75,
+          "7": 181,
+          "8": 5
+        },
+        "temp_bucket": 1,
+        "timestamp": 1796473892,
+        "total": 529,
+        "window": 1
+      },
+      {
+        "phases": {
+          "2": 17,
+          "7": 124,
+          "8": 22
+        },
+        "temp_bucket": 1,
+        "timestamp": 1797104289,
+        "total": 916,
         "window": 1
       }
     ]
@@ -670,10 +670,10 @@
   "thermal": {
     "rates": {
       "extruder": {
-        "heat_rate": 0.9069061875343323
+        "heat_rate": 0.7923131585121155
       },
       "heater_bed": {
-        "heat_rate": 2.245373010635376
+        "heat_rate": 3.434152603149414
       }
     }
   },
