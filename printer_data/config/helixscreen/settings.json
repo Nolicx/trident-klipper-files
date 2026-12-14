@@ -247,11 +247,11 @@
         "last_snapshot": {
           "fans": [
             "heater_fan hotend_fan",
+            "fan_generic part_cooling",
             "fan_generic nevermore",
             "fan_generic exhaust_fan",
             "temperature_fan electronics_bay_fan",
             "controller_fan stepper_driver_fan",
-            "fan_generic part_cooling",
             "fan_generic auxiliary"
           ],
           "filament_sensors": [],
@@ -270,7 +270,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-14T17:53:24Z"
+          "timestamp": "2026-12-14T19:20:35Z"
         },
         "optional": []
       },

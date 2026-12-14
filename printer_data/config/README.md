@@ -12,7 +12,7 @@ printer.cfg              includes, [constants], MCUs, [printer], steppers + driv
 chordata.cfg (link), chordata_settings.cfg, accel_homing.cfg, mainsail.cfg (link)
                          installer-managed, must stay in this folder
 components/              hardware, one topic per file
-  toolhead.cfg bed.cfg fans.cfg sensors.cfg input_shaper.cfg
+  toolhead/ bed.cfg fans.cfg sensors.cfg input_shaper.cfg
   probe/                 common.cfg + klicky.cfg (active) / tap.cfg (retired)
   brush/                 brush, purge bucket, park position
   motors/                TMC autotune; archived sensorless homing (not included)
