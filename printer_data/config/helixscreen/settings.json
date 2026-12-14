@@ -232,7 +232,7 @@
       "fans": {
         "chamber": "fan_generic nevermore",
         "exhaust": "fan_generic exhaust_fan",
-        "hotend": "heater_fan hotend_fan",
+        "hotend": "",
         "part": "fan_generic part_cooling"
       },
       "filament_sensors": {},
@@ -270,7 +270,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-14T19:54:47Z"
+          "timestamp": "2026-12-14T20:42:56Z"
         },
         "optional": []
       },
