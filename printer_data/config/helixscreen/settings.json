@@ -1,5 +1,8 @@
 {
   "active_printer_id": "default",
+  "appearance": {
+    "show_widget_labels": true
+  },
   "config_version": 36,
   "dark_mode": true,
   "display": {
@@ -18,7 +21,9 @@
     "gpu_blur_blocked": false,
     "rotate": 180,
     "sleep_sec": 3600,
-    "time_format": 1
+    "theme": "voron-dark",
+    "time_format": 1,
+    "ui_scale_percent": 106
   },
   "gcode_viewer": {
     "shading_model": "phong",
@@ -242,6 +247,12 @@
         "chamber": "fan_generic nevermore",
         "exhaust": "fan_generic exhaust_fan",
         "hotend": "",
+        "names": {
+          "fan_generic auxiliary": "Aux",
+          "fan_generic exhaust_fan": "Exhaust",
+          "fan_generic nevermore": "Nevermore",
+          "fan_generic part_cooling": "Part"
+        },
         "part": "fan_generic part_cooling"
       },
       "filament_sensors": {},
@@ -279,7 +290,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-23T17:25:56Z"
+          "timestamp": "2026-12-23T18:22:06Z"
         },
         "optional": []
       },
@@ -346,6 +357,18 @@
         "startup_brightness": 80,
         "strip": "output_pin caselight"
       },
+      "macros": {
+        "param_defaults": {
+          "clean_nozzle": {
+            "ask": false,
+            "values": {}
+          },
+          "park": {
+            "ask": false,
+            "values": {}
+          }
+        }
+      },
       "maintenance": {
         "meters": {
           "filter": {
@@ -373,92 +396,523 @@
         "home": {
           "grid": "12x8",
           "main_page_index": 0,
-          "next_page_id": 1,
+          "next_page_id": 4,
           "pages": [
             {
               "id": "main",
               "widgets": [
                 {
                   "col": 0,
-                  "colspan": 4,
+                  "colspan": 3,
                   "enabled": true,
-                  "id": "printer_image",
+                  "id": "temperature",
                   "row": 0,
-                  "rowspan": 4
+                  "rowspan": 3
                 },
                 {
-                  "col": 0,
-                  "colspan": 6,
-                  "config": {
-                    "show_job_queue": true,
-                    "show_print_files": true,
-                    "show_recent_prints": true,
-                    "show_reprint_last": true,
-                    "show_title": true
-                  },
+                  "col": 3,
+                  "colspan": 3,
                   "enabled": true,
-                  "id": "print_status",
-                  "row": 4,
-                  "rowspan": 4
-                },
-                {
-                  "col": 4,
-                  "colspan": 8,
-                  "enabled": true,
-                  "id": "tips",
+                  "id": "bed_temperature",
                   "row": 0,
-                  "rowspan": 4
+                  "rowspan": 3
                 },
                 {
                   "col": 6,
-                  "colspan": 2,
+                  "colspan": 3,
                   "enabled": true,
-                  "id": "temperature",
-                  "row": 4,
-                  "rowspan": 2
+                  "id": "chamber_temperature",
+                  "row": 0,
+                  "rowspan": 3
                 },
                 {
-                  "col": 8,
-                  "colspan": 2,
+                  "col": 9,
+                  "colspan": 3,
                   "config": {
                     "led": "output_pin caselight"
                   },
                   "enabled": true,
                   "id": "led",
-                  "row": 4,
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 0,
+                  "colspan": 7,
+                  "config": {
+                    "show_job_queue": false,
+                    "show_print_files": true,
+                    "show_recent_prints": true,
+                    "show_reprint_last": true,
+                    "show_title": false
+                  },
+                  "enabled": true,
+                  "id": "print_status",
+                  "row": 3,
+                  "rowspan": 5
+                },
+                {
+                  "col": 7,
+                  "colspan": 5,
+                  "config": {
+                    "sensors": [
+                      {
+                        "enabled": true,
+                        "name": "extruder"
+                      },
+                      {
+                        "enabled": true,
+                        "name": "heater_bed"
+                      },
+                      {
+                        "enabled": true,
+                        "name": "temperature_sensor Chamber"
+                      }
+                    ]
+                  },
+                  "enabled": true,
+                  "id": "temp_graph",
+                  "row": 3,
+                  "rowspan": 5
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "lock",
+                  "row": -1,
                   "rowspan": 2
                 },
                 {
-                  "col": 10,
+                  "col": -1,
                   "colspan": 2,
-                  "enabled": true,
+                  "enabled": false,
+                  "id": "power_device",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "tool_switcher",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "led_controls",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
                   "id": "fan_stack",
-                  "row": 4,
+                  "row": -1,
                   "rowspan": 2
                 },
                 {
-                  "col": 8,
+                  "col": -1,
                   "colspan": 2,
-                  "enabled": true,
+                  "enabled": false,
+                  "id": "nozzle_temps",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "temp_stack",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "thermistor",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "preheat",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "ams",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "bypass",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "active_spool",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
                   "id": "filament",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "humidity",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "width_sensor",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "clock",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "control_buttons",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "job_queue",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "speed_flow",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "exclude_map",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "dryer",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "z_offset",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "bed_mesh_tile",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "toolhead",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "tips",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "clog_detection",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "filament_buffer",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "display_message",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "print_stats",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "camera",
+                  "row": -1,
+                  "rowspan": 2
+                }
+              ]
+            },
+            {
+              "id": "page_1",
+              "widgets": [
+                {
+                  "col": 0,
+                  "colspan": 3,
+                  "config": {
+                    "icon": "download",
+                    "macro": "Load_Filament",
+                    "require_confirmation": true
+                  },
+                  "enabled": true,
+                  "id": "favorite_macro",
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 3,
+                  "colspan": 3,
+                  "config": {
+                    "icon": "tray_arrow_up",
+                    "macro": "Unload_Filament",
+                    "require_confirmation": true
+                  },
+                  "enabled": true,
+                  "id": "favorite_macro:2",
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 6,
+                  "colspan": 3,
+                  "config": {
+                    "icon": "nozzle_outline",
+                    "macro": "Clean_Nozzle",
+                    "require_confirmation": true
+                  },
+                  "enabled": true,
+                  "id": "favorite_macro:3",
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 9,
+                  "colspan": 3,
+                  "config": {
+                    "icon": "home_import",
+                    "macro": "Park",
+                    "require_confirmation": true
+                  },
+                  "enabled": true,
+                  "id": "favorite_macro:4",
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 0,
+                  "colspan": 3,
+                  "config": {
+                    "fan": "fan_generic nevermore"
+                  },
+                  "enabled": true,
+                  "id": "fan",
+                  "row": 3,
+                  "rowspan": 3
+                },
+                {
+                  "col": 3,
+                  "colspan": 3,
+                  "config": {
+                    "fan": "fan_generic exhaust_fan"
+                  },
+                  "enabled": true,
+                  "id": "fan:2",
+                  "row": 3,
+                  "rowspan": 3
+                },
+                {
+                  "col": 6,
+                  "colspan": 3,
+                  "config": {
+                    "fan": "fan_generic auxiliary"
+                  },
+                  "enabled": true,
+                  "id": "fan:3",
+                  "row": 3,
+                  "rowspan": 3
+                },
+                {
+                  "col": 9,
+                  "colspan": 3,
+                  "config": {
+                    "fan": "fan_generic part_cooling"
+                  },
+                  "enabled": true,
+                  "id": "fan:4",
+                  "row": 3,
+                  "rowspan": 3
+                },
+                {
+                  "col": 0,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "motion",
                   "row": 6,
                   "rowspan": 2
                 },
                 {
-                  "col": 10,
-                  "colspan": 2,
+                  "col": 3,
+                  "colspan": 3,
                   "enabled": true,
-                  "id": "notifications",
+                  "id": "macros",
                   "row": 6,
                   "rowspan": 2
                 },
                 {
                   "col": 6,
-                  "colspan": 2,
+                  "colspan": 3,
                   "enabled": true,
-                  "id": "bed_temperature",
+                  "id": "gcode_console",
                   "row": 6,
                   "rowspan": 2
+                },
+                {
+                  "col": 9,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "notifications",
+                  "row": 6,
+                  "rowspan": 2
+                }
+              ]
+            },
+            {
+              "id": "page_2",
+              "widgets": [
+                {
+                  "col": 0,
+                  "colspan": 6,
+                  "enabled": true,
+                  "id": "printer_image",
+                  "row": 0,
+                  "rowspan": 5
+                },
+                {
+                  "col": 6,
+                  "colspan": 6,
+                  "enabled": true,
+                  "id": "maintenance",
+                  "row": 0,
+                  "rowspan": 3
+                },
+                {
+                  "col": 6,
+                  "colspan": 6,
+                  "enabled": true,
+                  "id": "host_health",
+                  "row": 3,
+                  "rowspan": 2
+                },
+                {
+                  "col": 0,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "firmware_restart",
+                  "row": 5,
+                  "rowspan": 3
+                },
+                {
+                  "col": 3,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "shutdown",
+                  "row": 5,
+                  "rowspan": 3
+                },
+                {
+                  "col": 6,
+                  "colspan": 3,
+                  "config": {
+                    "icon": "wrench",
+                    "macro": "Lube_Leadscrews",
+                    "require_confirmation": true
+                  },
+                  "enabled": true,
+                  "id": "favorite_macro:5",
+                  "row": 5,
+                  "rowspan": 3
+                },
+                {
+                  "col": 9,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "network",
+                  "row": 5,
+                  "rowspan": 3
                 }
               ]
             }
@@ -477,6 +931,12 @@
     },
     "show_printer_switcher": false
   },
+  "standard_macros": {
+    "quick_button_1": "clean_nozzle",
+    "quick_button_2": "park_toolhead",
+    "quick_button_3": "load_filament",
+    "quick_button_4": "unload_filament"
+  },
   "telemetry_enabled": false,
   "theme": {
     "preset": 0
@@ -493,7 +953,7 @@
   },
   "tour": {
     "completed": true,
-    "last_seen_version": 1
+    "last_seen_version": 2
   },
   "ui": {},
   "wizard_completed": true

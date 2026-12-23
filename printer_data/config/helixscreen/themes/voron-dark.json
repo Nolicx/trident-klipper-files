@@ -1,0 +1,27 @@
+{
+  "name": "Voron Dark",
+  "dark": {
+    "screen_bg": "#17181F",
+    "overlay_bg": "#21222C",
+    "card_bg": "#282A36",
+    "elevated_bg": "#3A3D4E",
+    "border": "#44475A",
+    "text": "#F8F8F2",
+    "text_muted": "#B9BCCB",
+    "text_subtle": "#A6AABE",
+    "primary": "#7C93E0",
+    "secondary": "#D7D9E3",
+    "tertiary": "#FFB86C",
+    "info": "#8BE9FD",
+    "success": "#50FA7B",
+    "warning": "#FFB86C",
+    "danger": "#FF5555",
+    "focus": "#7C93E0"
+  },
+  "border_radius_size": 3,
+  "border_width": 1,
+  "border_opacity": 40,
+  "shadow_intensity": 0,
+  "shadow_opa": 0,
+  "shadow_offset_y": 2
+}

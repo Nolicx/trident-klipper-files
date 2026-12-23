@@ -142,7 +142,7 @@ The value is stored in `saved_variables.cfg` and wins over the default in the fi
 ## To Do
 
 - **Kopf und Probe neu einmessen:** Endstops, Dock, `z_offset`, Z-Tilt und Input Shaper stammen noch vom Stealthburner (siehe CHECKLIST in `printer.cfg`, `components/toolhead/downdraft.cfg`).
-- **Klicky gegen Cartographer tauschen:** neue Datei `components/probe/cartographer.cfg` nach dem Vertrag in `components/probe/common.cfg`.
+- **Klicky gegen Cartographer V4 tauschen:** `components/probe/cartographer.cfg` liegt vorbereitet, ist aber nicht eingebunden. Ablauf und offene Werte (`TODO`) stehen in der Datei.
 - **LEDs des DownDraft:** eigene Datei in `components/leds/`, bis dahin läuft die vom Stealthburner als Platzhalter.
 - **PID-Profile für das Bett** (der Extruder braucht keine, er läuft mit MPC):
   1. `PID_CALIBRATE HEATER=heater_bed TARGET=60` → `PID_PROFILE SAVE=pla HEATER=heater_bed`

@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"name": "PLA", "nozzle_min": 235, "nozzle_max": 255, "bed": 55},
+    {"name": "PETG", "nozzle_min": 260, "nozzle_max": 280, "bed": 80},
+    {"name": "ABS", "nozzle_min": 270, "nozzle_max": 290, "bed": 110},
+    {"name": "TPU", "nozzle_min": 235, "nozzle_max": 255, "bed": 35}
+  ],
+  "filaments": []
+}
