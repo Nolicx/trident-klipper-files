@@ -1,0 +1,6 @@
+# wobblescope.toml (next to moonraker.conf; all options optional, unknown keys = daemon refuses to start)
+# 2026-12-23: installed v0.5.1. Defaults: listen 0.0.0.0:7140, storage ./wobblescope next to the config dir.
+# CB1 SD card: keep stored sessions small (default 2048 MiB)
+retention_cap_mib = 512
+# Gantry level button runs Z_TILT_ADJUST by default (fits the Trident; Klicky attaches itself)
+trusted_proxies = ["127.0.0.1", "::1"]

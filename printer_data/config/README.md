@@ -1,202 +1,152 @@
-# Voron Trident 300mm — Klipper Config
+# Voron Trident 300: Klipper config
 
-Klipper configuration for a Voron Trident 300mm CoreXY printer running [Kalico](https://github.com/KalicoCrew/kalico).
-Backup provided by [Klipper-Backup](https://github.com/Staubgeborener/Klipper-Backup).
+Configuration of a Voron Trident 300 (CoreXY, 3 Z motors) running [Kalico](https://github.com/KalicoCrew/kalico).
+Backed up by [Klipper-Backup](https://github.com/Staubgeborener/klipper-backup).
 
----
+This file describes the structure. Values, measurements and their history are in the comments next to the setting; the header of each file explains what belongs into it.
+
+## Hardware
+
+| Part | |
+|---|---|
+| Mainboard | BTT Manta M8P v2.0 with CB1, also USB-CAN bridge |
+| Toolhead board | BTT EBB SB2209 (RP2040, CAN), on-board ADXL345 |
+| Printhead | DownDraft on the Chariot carriage (`components/toolhead/`) |
+| Probe | PCB Klicky, dock in the rear row, also the Z endstop (`components/probe/`) |
+| X/Y homing | impact detection with the EBB accelerometer (accel_homing), no switches |
+| Rear row | nozzle brush, purge bucket = park position, probe dock (`components/brush/`) |
 
 ## Folder layout
 
 ```
-printer.cfg              includes, [constants], MCUs, [printer], steppers + drivers, SAVE_CONFIG
-chordata.cfg (link), chordata_settings.cfg, accel_homing.cfg, mainsail.cfg (link)
-                         installer-managed, must stay in this folder
+printer.cfg              [constants], includes, MCUs, [printer], steppers + drivers, SAVE_CONFIG
 components/              hardware, one topic per file
-  toolhead/ bed.cfg fans.cfg sensors.cfg input_shaper.cfg
-  probe/                 common.cfg + klicky.cfg (active) / tap.cfg (retired)
-  brush/                 brush, purge bucket, park position
-  motors/                TMC autotune; archived sensorless homing (not included)
-  leds/                  case lights, Stealthburner LEDs, disco stick
-macros/                  general macros; macros/print/ = print lifecycle
-plugins/                 Shake&Tune config + data of Shake&Tune, Chordata, accel_homing
-legacy/                  retired config, not included
+  homing.cfg             G28: X/Y order around the rear row, Z through the probe file
+  toolhead/              common.cfg + exactly one printhead file
+  probe/                 common.cfg + exactly one probe file
+  brush/                 brush, purge bucket, park position, rear-row rule
+  motors/                TMC autotune, phase correction; archived sensorless homing
+  leds/                  case light, disco strip, toolhead LEDs
+  bed.cfg fans.cfg sensors.cfg input_shaper.cfg
+macros/                  general macros; macros/print/ = the print lifecycle
+plugins/                 plugin settings and measurement data
+legacy/                  retired config, NOT included (headers say why and how to restore)
+
+chordata.cfg (link)  chordata_settings.cfg  accel_homing.cfg  mainsail.cfg (link)
+                         managed by installers, must stay in this folder
+saved_variables.cfg      values changed at runtime
+moonraker.conf  crowsnest.conf  wobblescope.toml  helixscreen/  ukam/
+                         other services
 ```
 
----
+## How it fits together
 
-## Kalico Features in Use
+- **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file.
+- **Exchangeable parts have a contract.** Printhead and probe are one include line each. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted.
+- **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `SQUIGGLY_PURGE` and `TEST_SPEED` respect it.
+- **Later wins.** Klipper merges sections with the same name in include order. Options in `printer.cfg` below the includes override the included files.
+- **Nothing is deleted.** Retired config moves to `legacy/`, or stays next to its successor with "NOT INCLUDED" in the header if it is meant for a rollback.
 
-| Feature | Description |
-|---|---|
-| `[constants]` | Config-time constants defined once in `printer.cfg` and referenced with `${constants.name}` syntax. Used for motor names, run currents, sense resistors, microsteps, rotation distances, and bed center coordinates — eliminates repetition across stepper and autotune sections. |
-| `z_tilt_ng` | Drop-in replacement for `z_tilt` with `adaptive_horizontal_move_z: True` — automatically adjusts probe height between passes for faster, more accurate gantry leveling. Supports `extra_points` for `Z_TILT_CALIBRATE`. `increasing_threshold: 0.02` tolerates probe noise between retries without aborting. Replaces the manual two-pass `Z_TILT_ADJUST` macro override. |
-| `PID_PROFILE` | Per-material PID profiles for extruder and bed heaters. See To Do section. |
-| `BED_MESH_CHECK` | Called at the end of `PRINT_START` right after `BED_MESH_CALIBRATE` — aborts the print instead of proceeding if the mesh's max deviation or slope (`mesh_max_deviation`/`mesh_max_slope` in `_VARIABLES`) indicates a bad probe point (debris, crash, outlier). |
-| `[probe] drop_first_result` | Discards the first sample of each probe point — the first TAP trigger is a known outlier source. |
+### Changing the printhead or the probe
 
----
+1. Swap the include line in `printer.cfg`.
+2. Follow "Changing the printhead" / "Changing the probe" in the header of the matching `common.cfg`.
+3. Work through the CHECKLIST in `printer.cfg` `[constants]` if the nozzle position changed.
 
-## Klipper Extensions
+## Print start
 
-### LEDs & Visuals
+The slicer has to pass bed temperature, nozzle temperature and material. OrcaSlicer:
 
-| Extension | Description |
-|---|---|
-| [klipper-led_effect](https://github.com/julianschill/klipper-led_effect) | Enables animated LED effects (breathing, gradient, twinkle, etc.) on NeoPixel strips. Used for all StealthBurner and Disco on a Stick status effects. |
-| [klipper-virtual_leds](https://github.com/MapleLeafMakers/klipper-virtual_leds) | Allows grouping and aliasing of LED segments as virtual LEDs, making it easier to control individual parts of a strip independently. |
+```
+; start G-code
+SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]
+PRINT_START EXTRUDER=[nozzle_temperature_initial_layer] BED=[bed_temperature_initial_layer_single] MATERIAL=[filament_type[initial_extruder]]
 
-### Motor Tuning
+; layer change G-code
+SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}
+```
 
-| Extension | Description |
-|---|---|
-| [klipper_tmc_autotune](https://github.com/andrewmcgr/klipper_tmc_autotune) | Automatically tunes TMC stepper driver parameters (current, StealthChop thresholds, etc.) based on motor specs and a defined tuning goal. Replaces manual driver configuration. |
-| [chopper-resonance-tuner](https://github.com/MRX8024/chopper-resonance-tuner) | Helps tune TMC chopper settings to reduce stepper motor resonance and noise at specific speeds. |
+What `PRINT_START` does:
 
-### Calibration & Input Shaping
-
-| Extension | Description |
-|---|---|
-| [klippain-shaketune](https://github.com/Frix-x/klippain-shaketune) | Extended input shaper toolset. Runs resonance measurements via ADXL345 and generates detailed analysis graphs for tuning input shaping, belt tension, and vibration damping. |
-
-### Bed Meshing & Purging
-
-| Extension | Description |
-|---|---|
-| [Squiggly Purge](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge) | Sinusoidal purge/prime line, adaptively positioned near the print area using `[exclude_object]` polygon data. Used by `PRINT_START` in place of a straight purge line. |
-
----
-
-## Fans
-
-| Fan | Type | Description |
-|---|---|---|
-| `hotend_fan` | `heater_fan` | Runs whenever extruder temp exceeds 40°C |
-| `nevermore` | `fan_generic` | Activated during print start for high-temp materials (ABS/ASA), off at print end |
-| `exhaust_fan` | `fan_generic` | Manual control |
-| `electronics_bay_fan` | `temperature_fan` | Curve-controlled by host CPU temp (0% below 45°C, 100% at 70°C) |
-| `stepper_driver_fan` | `controller_fan` | Runs at full speed when any stepper is active, off after 10s idle |
-| `part_cooling` | `fan_generic` | Controlled by `M106`/`M107` (fan P0) |
-| `auxiliary` | `fan_generic` | Controlled by `M106`/`M107` (fan P2) |
-
----
+1. Check the parameters, load the MPC values for the material, home X/Y, park over the bucket.
+2. Heat the bed. Above 90 °C: nevermore on and chamber heatsoak, otherwise a short bed soak. Both can be skipped in Mainsail.
+3. Nozzle to 150 °C, fetch the probe once.
+4. `G28 Z`, `Z_TILT_ADJUST`, `G28 Z`, adaptive bed mesh, dock the probe, `BED_MESH_CHECK` (aborts on an implausible mesh).
+5. Heat the nozzle while parked, clean it, purge line in front of the parts, print.
 
 ## Macros
 
-### Print Flow
-
-| Macro | File | Description |
+| Macro | File | Purpose |
 |---|---|---|
-| `PRINT_START` | `macros/print/print_start.cfg` | Full print start sequence: clears any stale pause flag (`CLEAR_PAUSE` — a pause left over from an idle-time `M600`/manual pause would otherwise silently no-op a real pause later in the print), homes axes, heats bed non-blocking with live progress (`_HEAT_BED_WAIT`, see `macros/print/heatsoak.cfg`), heats nozzle to probe temp (150°C). If `BED_TEMP > bed_temp_high` (90°C): starts nevermore fan and heatsoaks for up to `heatsoak_minutes` with the auxiliary fan running (`heatsoak_aux_fan_speed`, off once done). Cleans nozzle, homes Z, levels gantry (`Z_TILT_ADJUST`), cleans again, homes Z, maps adaptive bed mesh, heats to print temp (parked), final clean, `SQUIGGLY_PURGE`. Parameters: `BED=` (bed temp °C), `EXTRUDER=` (extruder temp °C). |
-| `_HEAT_BED_WAIT` / `_HEATSOAK_WAIT` | `macros/print/heatsoak.cfg` | Shared non-blocking poll-wait machinery (`_POLL_WAIT`/`_POLL_TICK`) used by `PRINT_START`'s bed-heat and heatsoak steps — live display progress instead of a frozen message during a blocking `M190`-style wait. `_HEAT_BED_WAIT` ends with a real `M190` as a guarantee (near-instant if already at temp); `_HEATSOAK_WAIT` runs the auxiliary fan and stops early if the chamber reaches target. |
-| `PRINT_END` | `macros/print/print_end.cfg` | Print end sequence: retracts `purge_line_tip` mm, turns off heaters and fans, clears bed mesh, moves to the fixed presentation height `max_z - end_z_clearance` (never moving down through a taller print — only raises by `end_z_raise` in that case), cleans nozzle without raising Z back up (`RETURN=0`), disables motors, turns off case light and nevermore. |
-| `SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | Draws a sinusoidal purge/prime line adaptively positioned near the print area. Third-party macro ([source](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)); height/width/length/margin/flow/tip come from `_VARIABLES` (`purge_line_*`), everything else uses its defaults. Called with `LINE_WIDTH` set (solver mode) so the macro sizes the path itself instead of a fixed path length — keeps height/width under its 0.75 adhesion limit regardless of purge amount. |
+| `PRINT_START`, `PRINT_END` | `macros/print/` | see above; end: heaters off, present the part, clean, park |
+| `PAUSE`, `RESUME`, `CANCEL_PRINT`, `M600` | `macros/print/pause_resume.cfg` | fans, temperatures and position are saved and restored; hotend off after 15 min of pause |
+| `SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | adaptive purge line (after [mjonuschat](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)) |
+| `PARK` | `components/brush/park.cfg` | over the purge bucket; homes X/Y if needed |
+| `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | wipe and scrub; `PURGE=<mm>`, `CLEAN=<°C>`, `RETURN=<0\|1>` |
+| `LOAD_FILAMENT`, `UNLOAD_FILAMENT` | `macros/filament.cfg` | optional `TEMP=` |
+| `CALIBRATE_Z_OFFSET` | `components/probe/<probe>.cfg` | paper test at the temperature Z is homed at |
+| `KLICKY_DOCK_TEST` | `components/probe/klicky.cfg` | attach and detach `COUNT` times |
+| `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
+| `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | `CYCLES=`, `SPEED=` |
+| `CG28` | `macros/misc.cfg` | home only what is not homed yet |
+| `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary, P3 exhaust; `M107` without P = all three |
+| `M109`, `M190` | `macros/misc.cfg` | wait until -2/+5 °C instead of the exact value |
+| `STATUS_*`, `CASE_LIGHT_*` | `macros/lighting_control.cfg`, `components/leds/` | status colours of toolhead and disco strip; case light |
+| `UPDATE_GIT` | `macros/klipper_backup.cfg` | config backup to GitHub, optional `MESSAGE=` |
+| `DUMP_VARIABLES` | `macros/misc.cfg` | all printer variables, `NAME=` filters |
 
-### Toolhead
+### Settings
 
-| Macro | File | Description |
-|---|---|---|
-| `PARK` | `components/brush/park.cfg` | Moves the toolhead safely to the brush/park position at the rear of the bed. Raises Z by `Z_HOP` (default: `park_z_hop`) first, then navigates with a safe approach to avoid collisions near the rear. Homes if needed. Parameters: `Z_HOP=` (mm to raise before moving). |
-| `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | Cleans the nozzle on the brush. Supports a linear wipe mode and a circular arc scrub mode, configurable via `_VARIABLES`. Optionally purges filament before wiping. Parameters: `PURGE=` (mm to purge), `CLEAN=` (target temp °C), `RETURN=` (raise Z after cleaning, default 1). |
+Each group of settings is a macro that only stores variables, at the top of the file that uses it: `_MOTION`, `_BRUSH`, `_PROBE`, `_MESH_CHECK`, `_HEAT`, `_PAUSE`, `_FILAMENT`, `_PURGE_LINE`, `_PRINT_END`.
 
-### Homing
-
-| Macro | File | Description |
-|---|---|---|
-| `CG28` | `macros/misc.cfg` | Conditional home — homes all axes only if not already homed. |
-| `CG28XY` | `macros/misc.cfg` | Conditional home — homes X and Y only if not already homed. |
-| `CG28Z` | `macros/misc.cfg` | Conditional home — homes Z only if not already homed. |
-| `Z_TILT_ADJUST` | *(Kalico built-in)* | Gantry leveling using `z_tilt_ng`. With `adaptive_horizontal_move_z: True`, Kalico automatically adjusts probe height between passes — no macro override needed. |
-
-### Lighting
-
-All status macros activate matching effects on the StealthBurner logo, StealthBurner nozzle, and Disco on a Stick simultaneously via the internal `_SET_STATUS` helper. Adding a new state only requires defining the three matching effects in the LED config files and one new macro line.
-
-| Macro | File | Description |
-|---|---|---|
-| `STATUS_OFF` | `macros/lighting_control.cfg` | Turns off all LED effects. |
-| `STATUS_READY` | `macros/lighting_control.cfg` | Sets LEDs to idle/ready state (RGB gradient + twinkle). |
-| `STATUS_PRINTING` | `macros/lighting_control.cfg` | Sets LEDs to printing state (warm white). |
-| `STATUS_HEATING_NOZZLE` | `macros/lighting_control.cfg` | Sets LEDs to nozzle heating state (orange). |
-| `STATUS_HEATING_BED` | `macros/lighting_control.cfg` | Sets LEDs to bed heating state (red). |
-| `STATUS_HEATSOAKING` | `macros/lighting_control.cfg` | Sets LEDs to heatsoaking state (amber). |
-| `STATUS_HOMING` | `macros/lighting_control.cfg` | Sets LEDs to homing state (green). |
-| `STATUS_CLEANING` | `macros/lighting_control.cfg` | Sets LEDs to cleaning state (blue). |
-| `STATUS_LEVELING` | `macros/lighting_control.cfg` | Sets LEDs to gantry leveling state (purple). |
-| `STATUS_MESHING` | `macros/lighting_control.cfg` | Sets LEDs to bed mesh state (lime). |
-| `CASE_LIGHT_ON` | `components/leds/case_lights.cfg` | Turns on the case lighting at full brightness. |
-| `CASE_LIGHT_OFF` | `components/leds/case_lights.cfg` | Turns off the case lighting. |
-| `CASE_LIGHT_TOGGLE` | `components/leds/case_lights.cfg` | Toggles the case lighting on/off. |
-
-### Pause & Resume
-
-| Macro | File | Description |
-|---|---|---|
-| `PAUSE` | `macros/print/pause_resume.cfg` | Pauses the print, saves current fan speeds (part cooling + auxiliary), parks the toolhead, and turns off fans. |
-| `RESUME` | `macros/print/pause_resume.cfg` | Cleans the nozzle, restores the saved toolhead position, restores fan speeds, and resumes the print. |
-| `CANCEL_PRINT` | `macros/print/pause_resume.cfg` | Cancels the print. Runs the full `PRINT_END` sequence if the printer is homed, otherwise just turns off heaters and motors. |
-| `M600` | `macros/print/pause_resume.cfg` | Filament change command. Pauses the print and prompts the user to change filament. Resume via Mainsail or `RESUME`. |
-
-### Filament
-
-| Macro | File | Description |
-|---|---|---|
-| `LOAD_FILAMENT` | `macros/filament.cfg` | Heats the nozzle and extrudes filament to prime the nozzle. Optional parameter: `TEMP=` (default: `purge_temp_min + 10°C`). |
-| `UNLOAD_FILAMENT` | `macros/filament.cfg` | Heats the nozzle, does a small purge, then retracts filament. Optional parameter: `TEMP=` (default: `purge_temp_min + 10°C`). |
-
-### Utilities
-
-| Macro | File | Description |
-|---|---|---|
-| `TEST_SPEED_FAST` | `macros/speed_test.cfg` | Runs a diagonal and edge travel speed test across the full bed at the configured travel speed. Useful for verifying max speed stability. |
-| `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | Cycles the bed up/down across full Z travel to spread freshly applied leadscrew lube. Parameters: `CYCLES=` (default 3), `SPEED=` (mm/s, default `travel_z`). |
-| `SET_PRINT_STATS_INFO` | `macros/misc.cfg` | Override of the Klipper built-in. Updates the display with the current layer number during printing. Add `SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]` to slicer start gcode and `SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}` to layer change gcode. |
-| `DUMP_VARIABLES` | `macros/misc.cfg` | Prints all current Klipper printer variables to the console. Optional parameter: `NAME=` to filter by keyword. Useful for debugging macros. |
-| `M109` | `macros/misc.cfg` | Override of the standard M109 (wait for nozzle temp). Uses `TEMPERATURE_WAIT` with a ±1°C window instead of blocking indefinitely, allowing Klipper to process other commands. |
-| `M190` | `macros/misc.cfg` | Override of the standard M190 (wait for bed temp). Same approach as M109 override. |
-
-### Configuration
-
-| Macro | File | Description |
-|---|---|---|
-| `_MOTION` | `macros/_motion.cfg` | Travel speeds/accel and `park_z_hop`, used by most macros. |
-| `_BRUSH` | `components/brush/_variables.cfg` | Brush, purge bucket, park position, `rear_safe_y`, wipe and circle-scrub settings. |
-| `_PROBE` | `components/probe/klicky.cfg` | Probe type, `probe_temp`, commissioning guard. |
-| `_MESH_CHECK` | `components/probe/common.cfg` | `BED_MESH_CHECK` limits. |
-| `_HEAT` / `_PAUSE` / `_FILAMENT` / `_PURGE_LINE` / `_PRINT_END` | top of their macro file | Heating/heatsoak, pause, filament/purge, purge line, print end settings. |
-
-Since 2026-12-10 there is no central variable file any more: each group of values sits next to the macros that use it (old file: `legacy/_variables_until_20261210.cfg`). Values marked `[live]` (wipe, circle scrub, purge, `SQUIGGLY_PURGE`, `BED_MESH_CHECK` limits, heatsoak) can be changed without editing files or restarting:
+Values marked `[live]` can be changed without editing files or restarting:
 
 ```
 SAVE_VARIABLE VARIABLE=wipe_spd VALUE=180
 ```
 
-The override persists across restarts in `saved_variables.cfg` (Klipper's `[save_variables]`) and takes priority over the macro default. To go back to the default, remove the line from `saved_variables.cfg` and restart. `saved_variables.cfg` also holds `parked_rear` (homing order, see `components/probe/klicky.cfg`).
+The value is stored in `saved_variables.cfg` and wins over the default in the file. To go back, remove the line there and restart. The same file holds `parked_rear`, which `G28` needs (`components/homing.cfg`): do not edit it by hand.
 
-### Diagnostics
+## Fans
 
-| Macro | File | Description |
+| Fan | Control |
+|---|---|
+| `hotend_fan`, `part_cooling` | printhead file; hotend fan above 40 °C |
+| `auxiliary` | `M106 P2`, chamber heatsoak |
+| `exhaust_fan` | `M106 P3`, manual; `PRINT_START` and `PRINT_END` switch it off, a pause does not |
+| `nevermore` | on for beds above 90 °C, runs 2 min longer than the print |
+| `electronics_bay_fan` | curve over the CB1 temperature |
+| `stepper_driver_fan` | while a stepper is active |
+
+## Plugins and services
+
+| Name | Settings | Purpose |
 |---|---|---|
-| `GET_KLIPPER_LOG` | `shell_command.cfg` | Prints the last 100 lines of `klippy.log` to the Mainsail console. |
-| `GET_MOONRAKER_LOG` | `shell_command.cfg` | Prints the last 100 lines of `moonraker.log` to the Mainsail console. |
-| `RELOAD_GCODE_MACROS` | *(Kalico built-in)* | Reloads all `[gcode_macro]` templates from disk without a full Klipper restart. Use after editing any `macros/*.cfg` file while iterating. |
-| `CHECK_DISK_SPACE` | `shell_command.cfg` | Shows free disk space on the `printer_data` partition. |
+| [accel_homing](https://github.com/FrankRamm/accel_homing) | `accel_homing.cfg`, `[stepper_x/y]` | X/Y homing by impact |
+| [klipper_tmc_autotune](https://github.com/andrewmcgr/klipper_tmc_autotune) | `components/motors/tmc_autotune.cfg` | driver tuning from motor data |
+| [phase correction](https://github.com/tetsu97/klipper-phase-correction) | `components/motors/phase_correction.cfg` | less VFA from microstep ripple |
+| [led_effect](https://github.com/julianschill/klipper-led_effect) | `components/leds/` | animations |
+| [Shake&Tune](https://github.com/Frix-x/klippain-shaketune) | `plugins/klippain-shaketune.cfg` | input shaper, belts, vibrations |
+| [Chordata](https://github.com/HydrateFrequently/Chordata) | `chordata_settings.cfg` | belt tension by plucking |
+| [auto_speed](https://github.com/Anonoei/klipper_auto_speed) | `plugins/auto_speed.cfg` | finds max speed and acceleration; read the header first |
+| [wobblescope](https://github.com/mjonuschat/wobblescope) | `wobblescope.toml` | vibration analysis in the browser |
+| [HelixScreen](https://github.com/prestonbrown/helixscreen) | `helixscreen/` | touch display |
+| [ukam](https://github.com/fbeauKmi/update_klipper_and_mcus) | `ukam/` | updates Kalico and the MCU firmware |
 
----
+## Updates
 
-## OrcaSlicer Setup
-
-Add to slicer gcode so that the layer counter in Mainsail works correctly:
-
-- **Start G-Code:** `SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]`
-- **Layer Change G-Code:** `SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}`
-
----
+- **Kalico only with `~/ukam/ukam.sh`**, it also flashes the MCUs. Never "Recover" or "Repair" for klipper in Mainsail: that installs mainline Klipper over Kalico.
+- Everything else in Mainsail, while no print is running.
+- After adding or removing `[phase_correction]` restart the Klipper service, a `RESTART` is not enough.
 
 ## To Do
 
-- **PID Profile für heater_bed kalibrieren** — `extruder`-Profile (PLA/ABS) sind bereits kalibriert und gespeichert; der Extruder selbst nutzt inzwischen aber MPC statt PID, `PID_PROFILE LOAD=... HEATER=extruder` in `PRINT_START` ist daher obsolet (siehe Kommentar dort). Für `heater_bed` fehlen die Profile noch:
+- **Kopf und Probe neu einmessen:** Endstops, Dock, `z_offset`, Z-Tilt und Input Shaper stammen noch vom Stealthburner (siehe CHECKLIST in `printer.cfg`, `components/toolhead/downdraft.cfg`).
+- **Klicky gegen Cartographer tauschen:** neue Datei `components/probe/cartographer.cfg` nach dem Vertrag in `components/probe/common.cfg`.
+- **LEDs des DownDraft:** eigene Datei in `components/leds/`, bis dahin läuft die vom Stealthburner als Platzhalter.
+- **PID-Profile für das Bett** (der Extruder braucht keine, er läuft mit MPC):
   1. `PID_CALIBRATE HEATER=heater_bed TARGET=60` → `PID_PROFILE SAVE=pla HEATER=heater_bed`
   2. `PID_CALIBRATE HEATER=heater_bed TARGET=110` → `PID_PROFILE SAVE=abs HEATER=heater_bed`
   3. `SAVE_CONFIG` nach jeder Kalibrierung
-  - Kalibrierung mit gleichen Bedingungen wie beim echten Druck (Bauteilkühlung an, Bett auf Drucktemperatur)
-  - Danach `PRINT_START` um einen `PID_PROFILE LOAD=... HEATER=heater_bed`-Aufruf ergänzen
+  - Unter Druckbedingungen kalibrieren (Bauteilkühlung an, Kammer warm)
+  - Danach in `PRINT_START` passend zum Material `PID_PROFILE LOAD=... HEATER=heater_bed` ergänzen
