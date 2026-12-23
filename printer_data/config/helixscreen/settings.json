@@ -251,7 +251,8 @@
           "fan_generic auxiliary": "Aux",
           "fan_generic exhaust_fan": "Exhaust",
           "fan_generic nevermore": "Nevermore",
-          "fan_generic part_cooling": "Part"
+          "fan_generic part_cooling": "Part",
+          "heater_fan hotend_fan": "Hotend"
         },
         "part": "fan_generic part_cooling"
       },
@@ -290,7 +291,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-23T18:22:06Z"
+          "timestamp": "2026-12-23T20:08:06Z"
         },
         "optional": []
       },
@@ -300,9 +301,7 @@
       },
       "leds": {
         "auto_paired_bases": [
-          "CASE_LIGHT",
-          "SET_LOGO_LEDS",
-          "SET_NOZZLE_LEDS"
+          "CASE_LIGHT"
         ],
         "auto_state": {
           "strips": [
@@ -326,28 +325,22 @@
         "light_button_pending": null,
         "macro_devices": [
           {
-            "name": "Case Light",
-            "off_macro": "CASE_LIGHT_OFF",
-            "on_macro": "CASE_LIGHT_ON",
-            "presets": [],
+            "name": "All Lights",
+            "off_macro": "",
+            "on_macro": "",
+            "presets": [
+              {
+                "macro": "LIGHTS_AUTO"
+              },
+              {
+                "macro": "LIGHTS_WHITE"
+              },
+              {
+                "macro": "LIGHTS_OFF"
+              }
+            ],
             "toggle_macro": "",
-            "type": "on_off"
-          },
-          {
-            "name": "Set Logo Leds",
-            "off_macro": "SET_LOGO_LEDS_OFF",
-            "on_macro": "SET_LOGO_LEDS_ON",
-            "presets": [],
-            "toggle_macro": "",
-            "type": "on_off"
-          },
-          {
-            "name": "Set Nozzle Leds",
-            "off_macro": "SET_NOZZLE_LEDS_OFF",
-            "on_macro": "SET_NOZZLE_LEDS_ON",
-            "presets": [],
-            "toggle_macro": "",
-            "type": "on_off"
+            "type": "preset"
           }
         ],
         "selected": [],
@@ -407,7 +400,7 @@
                   "enabled": true,
                   "id": "temperature",
                   "row": 0,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 3,
@@ -415,7 +408,7 @@
                   "enabled": true,
                   "id": "bed_temperature",
                   "row": 0,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 6,
@@ -423,57 +416,65 @@
                   "enabled": true,
                   "id": "chamber_temperature",
                   "row": 0,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 9,
                   "colspan": 3,
-                  "config": {
-                    "led": "output_pin caselight"
-                  },
                   "enabled": true,
-                  "id": "led",
+                  "id": "clock",
                   "row": 0,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 0,
-                  "colspan": 7,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "printer_image",
+                  "row": 2,
+                  "rowspan": 4
+                },
+                {
+                  "col": 3,
+                  "colspan": 9,
                   "config": {
                     "show_job_queue": false,
                     "show_print_files": true,
-                    "show_recent_prints": true,
+                    "show_recent_prints": false,
                     "show_reprint_last": true,
                     "show_title": false
                   },
                   "enabled": true,
                   "id": "print_status",
-                  "row": 3,
-                  "rowspan": 5
+                  "row": 2,
+                  "rowspan": 4
                 },
                 {
-                  "col": 7,
-                  "colspan": 5,
+                  "col": 0,
+                  "colspan": 4,
                   "config": {
-                    "sensors": [
-                      {
-                        "enabled": true,
-                        "name": "extruder"
-                      },
-                      {
-                        "enabled": true,
-                        "name": "heater_bed"
-                      },
-                      {
-                        "enabled": true,
-                        "name": "temperature_sensor Chamber"
-                      }
-                    ]
+                    "led": "output_pin caselight"
                   },
                   "enabled": true,
-                  "id": "temp_graph",
-                  "row": 3,
-                  "rowspan": 5
+                  "id": "led",
+                  "row": 6,
+                  "rowspan": 2
+                },
+                {
+                  "col": 4,
+                  "colspan": 5,
+                  "enabled": true,
+                  "id": "fan_stack",
+                  "row": 6,
+                  "rowspan": 2
+                },
+                {
+                  "col": 9,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "notifications",
+                  "row": 6,
+                  "rowspan": 2
                 },
                 {
                   "col": -1,
@@ -496,22 +497,6 @@
                   "colspan": 2,
                   "enabled": false,
                   "id": "tool_switcher",
-                  "row": -1,
-                  "rowspan": 2
-                },
-                {
-                  "col": -1,
-                  "colspan": 2,
-                  "enabled": false,
-                  "id": "led_controls",
-                  "row": -1,
-                  "rowspan": 2
-                },
-                {
-                  "col": -1,
-                  "colspan": 2,
-                  "enabled": false,
-                  "id": "fan_stack",
                   "row": -1,
                   "rowspan": 2
                 },
@@ -592,14 +577,6 @@
                   "colspan": 2,
                   "enabled": false,
                   "id": "width_sensor",
-                  "row": -1,
-                  "rowspan": 2
-                },
-                {
-                  "col": -1,
-                  "colspan": 2,
-                  "enabled": false,
-                  "id": "clock",
                   "row": -1,
                   "rowspan": 2
                 },
@@ -844,7 +821,7 @@
                   "col": 9,
                   "colspan": 3,
                   "enabled": true,
-                  "id": "notifications",
+                  "id": "led_controls",
                   "row": 6,
                   "rowspan": 2
                 }
@@ -855,27 +832,43 @@
               "widgets": [
                 {
                   "col": 0,
-                  "colspan": 6,
+                  "colspan": 7,
+                  "config": {
+                    "sensors": [
+                      {
+                        "enabled": true,
+                        "name": "extruder"
+                      },
+                      {
+                        "enabled": true,
+                        "name": "heater_bed"
+                      },
+                      {
+                        "enabled": true,
+                        "name": "temperature_sensor Chamber"
+                      }
+                    ]
+                  },
                   "enabled": true,
-                  "id": "printer_image",
+                  "id": "temp_graph",
                   "row": 0,
                   "rowspan": 5
                 },
                 {
-                  "col": 6,
-                  "colspan": 6,
+                  "col": 7,
+                  "colspan": 5,
                   "enabled": true,
                   "id": "maintenance",
                   "row": 0,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
-                  "col": 6,
-                  "colspan": 6,
+                  "col": 7,
+                  "colspan": 5,
                   "enabled": true,
                   "id": "host_health",
-                  "row": 3,
-                  "rowspan": 2
+                  "row": 2,
+                  "rowspan": 3
                 },
                 {
                   "col": 0,

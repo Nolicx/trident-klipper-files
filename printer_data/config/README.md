@@ -10,10 +10,10 @@ This file describes the structure. Values, measurements and their history are in
 | Part | |
 |---|---|
 | Mainboard | BTT Manta M8P v2.0 with CB1, also USB-CAN bridge |
-| Toolhead board | BTT EBB SB2209 (RP2040, CAN), on-board ADXL345 |
+| Toolhead board | BTT EBB SB2209 (RP2040, CAN), on-board ADXL345 (`components/toolhead/board_*.cfg`) |
 | Printhead | DownDraft on the Chariot carriage (`components/toolhead/`) |
 | Probe | PCB Klicky, dock in the rear row, also the Z endstop (`components/probe/`) |
-| X/Y homing | impact detection with the EBB accelerometer (accel_homing), no switches |
+| X/Y homing | impact detection with the accelerometer of the toolhead board (accel_homing), no switches |
 | Rear row | nozzle brush, purge bucket = park position, probe dock (`components/brush/`) |
 
 ## Folder layout
@@ -22,11 +22,11 @@ This file describes the structure. Values, measurements and their history are in
 printer.cfg              [constants], includes, MCUs, [printer], steppers + drivers, SAVE_CONFIG
 components/              hardware, one topic per file
   homing.cfg             G28: X/Y order around the rear row, Z through the probe file
-  toolhead/              common.cfg + exactly one printhead file
+  toolhead/              common.cfg + exactly one board file + exactly one printhead file
   probe/                 common.cfg + exactly one probe file
   brush/                 brush, purge bucket, park position, rear-row rule
   motors/                TMC autotune, phase correction; archived sensorless homing
-  leds/                  case light, disco strip, toolhead LEDs
+  leds/                  case light, then one file per LED strip
   bed.cfg fans.cfg sensors.cfg input_shaper.cfg
 macros/                  general macros; macros/print/ = the print lifecycle
 plugins/                 plugin settings and measurement data
@@ -42,15 +42,16 @@ moonraker.conf  crowsnest.conf  wobblescope.toml  helixscreen/  ukam/
 ## How it fits together
 
 - **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file.
-- **Exchangeable parts have a contract.** Printhead and probe are one include line each. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted.
+- **Exchangeable parts have a contract.** Toolhead board, printhead and probe are one include line each. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted. Pins of the toolhead board have names (`EBBCan:HOTEND_HEATER`), only the board file knows the real ones.
 - **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `SQUIGGLY_PURGE` and `TEST_SPEED` respect it.
+- **Lights: by hand wins.** A colour set in Mainsail, on the display or with `SET_LED` stays until `LIGHTS_AUTO` or the next print. Otherwise the strips show the printer state. Colours and rules are in `macros/lighting_control.cfg`, pin and look of a strip in its file in `components/leds/`.
 - **Later wins.** Klipper merges sections with the same name in include order. Options in `printer.cfg` below the includes override the included files.
 - **Nothing is deleted.** Retired config moves to `legacy/`, or stays next to its successor with "NOT INCLUDED" in the header if it is meant for a rollback.
 
-### Changing the printhead or the probe
+### Changing the toolhead board, the printhead or the probe
 
 1. Swap the include line in `printer.cfg`.
-2. Follow "Changing the printhead" / "Changing the probe" in the header of the matching `common.cfg`.
+2. Follow "Changing the printhead or the board" / "Changing the probe" in the header of the matching `common.cfg`.
 3. Work through the CHECKLIST in `printer.cfg` `[constants]` if the nozzle position changed.
 
 ## Print start
@@ -91,7 +92,8 @@ What `PRINT_START` does:
 | `CG28` | `macros/misc.cfg` | home only what is not homed yet |
 | `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary, P3 exhaust; `M107` without P = all three |
 | `M109`, `M190` | `macros/misc.cfg` | wait until -2/+5 °C instead of the exact value |
-| `STATUS_*`, `CASE_LIGHT_*` | `macros/lighting_control.cfg`, `components/leds/` | status colours of toolhead and disco strip; case light |
+| `LIGHTS_AUTO`, `LIGHTS_WHITE`, `LIGHTS_OFF` | `macros/lighting_control.cfg` | all lights: automatic, work light, off. White and off stay until `LIGHTS_AUTO` or the next print |
+| `STATUS_*`, `CASE_LIGHT_*` | `macros/lighting_control.cfg`, `components/leds/` | status colours of the strips (called by the print macros); case light |
 | `UPDATE_GIT` | `macros/klipper_backup.cfg` | config backup to GitHub, optional `MESSAGE=` |
 | `DUMP_VARIABLES` | `macros/misc.cfg` | all printer variables, `NAME=` filters |
 
@@ -142,8 +144,9 @@ The value is stored in `saved_variables.cfg` and wins over the default in the fi
 ## To Do
 
 - **Kopf und Probe neu einmessen:** Endstops, Dock, `z_offset`, Z-Tilt und Input Shaper stammen noch vom Stealthburner (siehe CHECKLIST in `printer.cfg`, `components/toolhead/downdraft.cfg`).
-- **Klicky gegen Cartographer V4 tauschen:** `components/probe/cartographer.cfg` liegt vorbereitet, ist aber nicht eingebunden. Ablauf und offene Werte (`TODO`) stehen in der Datei.
-- **LEDs des DownDraft:** eigene Datei in `components/leds/`, bis dahin läuft die vom Stealthburner als Platzhalter.
+- **EBB SB2209 gegen EBB36 Gen 2 tauschen:** `components/toolhead/board_ebb36_gen2.cfg` liegt vorbereitet, ist aber nicht eingebunden. Verdrahtung, Jumper und Ablauf stehen in der Datei. Löst auch den nicht schaltbaren Hotend-Lüfter.
+- **Klicky gegen Cartographer V4 tauschen:** `components/probe/cartographer.cfg` liegt ebenso bereit. Anschluss per CAN über den EBB36 Gen 2. Ablauf und offene Werte (`TODO`) stehen in der Datei.
+- **LEDs des DownDraft:** eigene Datei in `components/leds/` nach dem Muster in `macros/lighting_control.cfg`, bis dahin läuft die vom Stealthburner als Platzhalter.
 - **PID-Profile für das Bett** (der Extruder braucht keine, er läuft mit MPC):
   1. `PID_CALIBRATE HEATER=heater_bed TARGET=60` → `PID_PROFILE SAVE=pla HEATER=heater_bed`
   2. `PID_CALIBRATE HEATER=heater_bed TARGET=110` → `PID_PROFILE SAVE=abs HEATER=heater_bed`
