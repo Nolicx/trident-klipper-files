@@ -19,35 +19,36 @@ This file describes the structure. Values, measurements and their history are in
 ## Folder layout
 
 ```
-printer.cfg              [constants], includes, MCUs, [printer], steppers + drivers, SAVE_CONFIG
+printer.cfg              [constants], mainboard, steppers + drivers, then the includes, SAVE_CONFIG
 components/              hardware, one topic per file
   homing.cfg             G28: X/Y order around the rear row, Z through the probe file
   toolhead/              common.cfg + exactly one board file + exactly one printhead file
   probe/                 common.cfg + exactly one probe file
   brush/                 brush, purge bucket, park position, rear-row rule
-  motors/                TMC autotune, phase correction; archived sensorless homing
+  motors/                TMC autotune, phase correction
   leds/                  case light, then one file per LED strip
   bed.cfg fans.cfg sensors.cfg input_shaper.cfg
 macros/                  general macros; macros/print/ = the print lifecycle
 plugins/                 plugin settings and measurement data
 legacy/                  retired config, NOT included (headers say why and how to restore)
+config_backups/          copies from before a change, only on the printer, not in the GitHub backup
 
 chordata.cfg (link)  chordata_settings.cfg  accel_homing.cfg  mainsail.cfg (link)
                          managed by installers, must stay in this folder
-saved_variables.cfg      values changed at runtime
+saved_variables.cfg      what the macros have to remember, no settings
 moonraker.conf  crowsnest.conf  wobblescope.toml  helixscreen/  ukam/
                          other services
 ```
 
 ## How it fits together
 
-- **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file.
-- **Exchangeable parts have a contract.** Toolhead board, printhead and probe are one include line each. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted. Pins of the toolhead board have names (`EBBCan:HOTEND_HEATER`), only the board file knows the real ones.
+- **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file. Settings are only in the files, nothing overrides them at runtime.
+- **Exchangeable parts have a contract.** Toolhead board, printhead and probe are one include line each, plus what belongs to the part itself (CAN uuid, firmware, saved calibration values): the steps are in the header of its file. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted. Pins of the toolhead board have names (`EBBCan:HOTEND_HEATER`), only the board file knows the real ones.
 - **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `_SQUIGGLY_PURGE` and `TEST_SPEED` respect it.
 - **Lights: by hand wins.** A colour set in Mainsail, on the display or with `SET_LED` stays until `LIGHTS_AUTO` or the next print. Otherwise the strips show the printer state. Colours and rules are in `macros/lighting_control.cfg`, pin and look of a strip in its file in `components/leds/`.
 - **Buttons check, `_` macros work.** A macro that moves the printer and is meant as a button (`PARK`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`, `LUBE_LEADSCREWS`, ...) refuses while a print is running (`_ONLY_WHEN_IDLE` in `macros/misc.cfg`). The work is in the version with the underscore, which the print macros call directly (`_PARK`, `_CLEAN_NOZZLE`). Mainsail and the display hide names with a leading underscore.
-- **Later wins.** Klipper merges sections with the same name in include order. Options in `printer.cfg` below the includes override the included files.
-- **Nothing is deleted.** Retired config moves to `legacy/`, or stays next to its successor with "NOT INCLUDED" in the header if it is meant for a rollback.
+- **Base first, special later.** Klipper merges sections with the same name, the last value wins without a warning. So `printer.cfg` defines the mainboard and the motors first and includes the components afterwards: the probe file adds its part of `[stepper_z]`, and a stray option in `printer.cfg` cannot silently override a component. Only the SAVE_CONFIG block may follow the includes.
+- **Nothing is deleted.** Retired config moves to `legacy/`, or stays next to its successor with "NOT INCLUDED" in the header if a rollback is realistic.
 
 ### Changing the toolhead board, the printhead or the probe
 
@@ -92,7 +93,7 @@ Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first
 | `KLICKY_DOCK_TEST` | `components/probe/klicky.cfg` | attach and detach `COUNT` times |
 | `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
 | `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | asks first whether the bed is empty; `CYCLES=`, `SPEED=` |
-| `CG28` | `macros/misc.cfg` | home only what is not homed yet |
+| `CG28` | `macros/_motion.cfg` | home only what is not homed yet |
 | `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary, P3 exhaust; `M107` without P = all three |
 | `M109`, `M190` | `macros/misc.cfg` | wait until -2/+5 °C instead of the exact value |
 | `LIGHTS_AUTO`, `LIGHTS_WHITE`, `LIGHTS_OFF` | `macros/lighting_control.cfg` | all lights: automatic, work light, off. White and off stay until `LIGHTS_AUTO` or the next print |
@@ -105,13 +106,13 @@ Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first
 
 Each group of settings is a macro that only stores variables, at the top of the file that uses it: `_MOTION`, `_BRUSH`, `_PROBE`, `_MESH_CHECK`, `_HEAT`, `_PAUSE`, `_FILAMENT`, `_PURGE_LINE`, `_PRINT_END`.
 
-Values marked `[live]` can be changed without editing files or restarting:
+Change a value in the file, then restart. To try one first, set it until the next restart:
 
 ```
-SAVE_VARIABLE VARIABLE=wipe_spd VALUE=180
+SET_GCODE_VARIABLE MACRO=_BRUSH VARIABLE=wipe_spd VALUE=180
 ```
 
-The value is stored in `saved_variables.cfg` and wins over the default in the file. To go back, remove the line there and restart. The same file holds two values the macros write themselves: `parked_rear`, which `G28` needs (`components/homing.cfg`, do not edit it by hand), and `last_extruder_temp` for `LOAD_FILAMENT`/`UNLOAD_FILAMENT`.
+`saved_variables.cfg` is not for settings. It holds two values the macros write themselves: `parked_rear`, which `G28` needs (`components/homing.cfg`, do not edit it by hand), and `last_extruder_temp` for `LOAD_FILAMENT`/`UNLOAD_FILAMENT`.
 
 ## Fans
 
