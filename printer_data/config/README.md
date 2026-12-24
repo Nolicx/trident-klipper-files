@@ -43,8 +43,9 @@ moonraker.conf  crowsnest.conf  wobblescope.toml  helixscreen/  ukam/
 
 - **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file.
 - **Exchangeable parts have a contract.** Toolhead board, printhead and probe are one include line each. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted. Pins of the toolhead board have names (`EBBCan:HOTEND_HEATER`), only the board file knows the real ones.
-- **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `SQUIGGLY_PURGE` and `TEST_SPEED` respect it.
+- **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `_SQUIGGLY_PURGE` and `TEST_SPEED` respect it.
 - **Lights: by hand wins.** A colour set in Mainsail, on the display or with `SET_LED` stays until `LIGHTS_AUTO` or the next print. Otherwise the strips show the printer state. Colours and rules are in `macros/lighting_control.cfg`, pin and look of a strip in its file in `components/leds/`.
+- **Buttons check, `_` macros work.** A macro that moves the printer and is meant as a button (`PARK`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`, `LUBE_LEADSCREWS`, ...) refuses while a print is running (`_ONLY_WHEN_IDLE` in `macros/misc.cfg`). The work is in the version with the underscore, which the print macros call directly (`_PARK`, `_CLEAN_NOZZLE`). Mainsail and the display hide names with a leading underscore.
 - **Later wins.** Klipper merges sections with the same name in include order. Options in `printer.cfg` below the includes override the included files.
 - **Nothing is deleted.** Retired config moves to `legacy/`, or stays next to its successor with "NOT INCLUDED" in the header if it is meant for a rollback.
 
@@ -70,10 +71,12 @@ SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}
 What `PRINT_START` does:
 
 1. Check the parameters, load the MPC values for the material, home X/Y, park over the bucket.
-2. Heat the bed. Above 90 °C: nevermore on and chamber heatsoak, otherwise a short bed soak. Both can be skipped in Mainsail.
+2. Heat the bed. Above 90 °C: nevermore on and chamber heatsoak, otherwise a short bed soak. Both can be skipped in Mainsail and on the display.
 3. Nozzle to 150 °C, fetch the probe once.
 4. `G28 Z`, `Z_TILT_ADJUST`, `G28 Z`, adaptive bed mesh, dock the probe, `BED_MESH_CHECK` (aborts on an implausible mesh).
 5. Heat the nozzle while parked, clean it, purge line in front of the parts, print.
+
+Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first, which ends the wait for bed or nozzle at once. Mainsail's Cancel does not: type `HEATER_INTERRUPT` in the console. In a heatsoak or bed soak the same command only skips the soak. Homing, levelling and meshing cannot be interrupted, the cancel follows after `PRINT_START`; if it is urgent, use the emergency stop.
 
 ## Macros
 
@@ -81,19 +84,20 @@ What `PRINT_START` does:
 |---|---|---|
 | `PRINT_START`, `PRINT_END` | `macros/print/` | see above; end: heaters off, present the part, clean, park |
 | `PAUSE`, `RESUME`, `CANCEL_PRINT`, `M600` | `macros/print/pause_resume.cfg` | fans, temperatures and position are saved and restored; hotend off after 15 min of pause |
-| `SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | adaptive purge line (after [mjonuschat](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)) |
+| `_SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | adaptive purge line (after [mjonuschat](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)) |
 | `PARK` | `components/brush/park.cfg` | over the purge bucket; homes X/Y if needed |
 | `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | wipe and scrub; `PURGE=<mm>`, `CLEAN=<°C>`, `RETURN=<0\|1>` |
-| `LOAD_FILAMENT`, `UNLOAD_FILAMENT` | `macros/filament.cfg` | optional `TEMP=` |
+| `LOAD_FILAMENT`, `UNLOAD_FILAMENT` | `macros/filament.cfg` | optional `TEMP=`; otherwise the nozzle target if one is set, else the temperature of the last print. Without a print the hotend goes off after 10 min |
 | `CALIBRATE_Z_OFFSET` | `components/probe/<probe>.cfg` | paper test at the temperature Z is homed at |
 | `KLICKY_DOCK_TEST` | `components/probe/klicky.cfg` | attach and detach `COUNT` times |
 | `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
-| `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | `CYCLES=`, `SPEED=` |
+| `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | asks first whether the bed is empty; `CYCLES=`, `SPEED=` |
 | `CG28` | `macros/misc.cfg` | home only what is not homed yet |
 | `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary, P3 exhaust; `M107` without P = all three |
 | `M109`, `M190` | `macros/misc.cfg` | wait until -2/+5 °C instead of the exact value |
 | `LIGHTS_AUTO`, `LIGHTS_WHITE`, `LIGHTS_OFF` | `macros/lighting_control.cfg` | all lights: automatic, work light, off. White and off stay until `LIGHTS_AUTO` or the next print |
-| `STATUS_*`, `CASE_LIGHT_*` | `macros/lighting_control.cfg`, `components/leds/` | status colours of the strips (called by the print macros); case light |
+| `CASE_LIGHT_*` | `components/leds/case_lights.cfg` | case light on, off, toggle |
+| `_SET_STATUS STATE=` | `macros/lighting_control.cfg` | status colours of the strips, called by the print macros |
 | `UPDATE_GIT` | `macros/klipper_backup.cfg` | config backup to GitHub, optional `MESSAGE=` |
 | `DUMP_VARIABLES` | `macros/misc.cfg` | all printer variables, `NAME=` filters |
 
@@ -107,7 +111,7 @@ Values marked `[live]` can be changed without editing files or restarting:
 SAVE_VARIABLE VARIABLE=wipe_spd VALUE=180
 ```
 
-The value is stored in `saved_variables.cfg` and wins over the default in the file. To go back, remove the line there and restart. The same file holds `parked_rear`, which `G28` needs (`components/homing.cfg`): do not edit it by hand.
+The value is stored in `saved_variables.cfg` and wins over the default in the file. To go back, remove the line there and restart. The same file holds two values the macros write themselves: `parked_rear`, which `G28` needs (`components/homing.cfg`, do not edit it by hand), and `last_extruder_temp` for `LOAD_FILAMENT`/`UNLOAD_FILAMENT`.
 
 ## Fans
 

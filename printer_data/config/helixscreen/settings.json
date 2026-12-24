@@ -20,7 +20,9 @@
     "gpu_3d_blocked": false,
     "gpu_blur_blocked": false,
     "rotate": 180,
-    "sleep_sec": 3600,
+    "screensaver_type": "flipclock",
+    "sleep_sec": 0,
+    "sleep_while_printing": true,
     "theme": "voron-dark",
     "time_format": 1,
     "ui_scale_percent": 106
@@ -291,7 +293,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-23T20:08:06Z"
+          "timestamp": "2026-12-23T22:47:56Z"
         },
         "optional": []
       },
@@ -367,20 +369,20 @@
           "filter": {
             "interval_h": 200,
             "notified": false,
-            "used_h": 0.0
+            "used_h": 676.1
           },
           "nozzle": {
             "interval_h": 500,
             "notified": false,
-            "used_h": 0.0
+            "used_h": 676.1
           },
           "rails": {
             "interval_h": 300,
             "notified": false,
-            "used_h": 0.0
+            "used_h": 676.1
           }
         },
-        "total_h": 0.0
+        "total_h": 676.1
       },
       "moonraker_api_key": false,
       "moonraker_host": "127.0.0.1",
@@ -451,7 +453,7 @@
                 },
                 {
                   "col": 0,
-                  "colspan": 4,
+                  "colspan": 3,
                   "config": {
                     "led": "output_pin caselight"
                   },
@@ -461,10 +463,21 @@
                   "rowspan": 2
                 },
                 {
-                  "col": 4,
-                  "colspan": 5,
+                  "col": 3,
+                  "colspan": 3,
+                  "config": {
+                    "fan": "fan_generic exhaust_fan"
+                  },
                   "enabled": true,
-                  "id": "fan_stack",
+                  "id": "fan:9",
+                  "row": 6,
+                  "rowspan": 2
+                },
+                {
+                  "col": 6,
+                  "colspan": 3,
+                  "enabled": true,
+                  "id": "notifications",
                   "row": 6,
                   "rowspan": 2
                 },
@@ -472,7 +485,7 @@
                   "col": 9,
                   "colspan": 3,
                   "enabled": true,
-                  "id": "notifications",
+                  "id": "shutdown",
                   "row": 6,
                   "rowspan": 2
                 },
@@ -496,7 +509,31 @@
                   "col": -1,
                   "colspan": 2,
                   "enabled": false,
+                  "id": "network",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "firmware_restart",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
                   "id": "tool_switcher",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "fan_stack",
                   "row": -1,
                   "rowspan": 2
                 },
@@ -577,6 +614,30 @@
                   "colspan": 2,
                   "enabled": false,
                   "id": "width_sensor",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "macros",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "motion",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "host_health",
                   "row": -1,
                   "rowspan": 2
                 },
@@ -680,7 +741,7 @@
                   "col": -1,
                   "colspan": 2,
                   "enabled": false,
-                  "id": "print_stats",
+                  "id": "gcode_console",
                   "row": -1,
                   "rowspan": 2
                 },
@@ -758,7 +819,7 @@
                   "enabled": true,
                   "id": "fan",
                   "row": 3,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 3,
@@ -769,7 +830,7 @@
                   "enabled": true,
                   "id": "fan:2",
                   "row": 3,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 6,
@@ -780,7 +841,7 @@
                   "enabled": true,
                   "id": "fan:3",
                   "row": 3,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 9,
@@ -791,39 +852,54 @@
                   "enabled": true,
                   "id": "fan:4",
                   "row": 3,
-                  "rowspan": 3
+                  "rowspan": 2
                 },
                 {
                   "col": 0,
                   "colspan": 3,
+                  "config": {
+                    "icon": "lightbulb_on",
+                    "macro": "Lights_White",
+                    "require_confirmation": false
+                  },
                   "enabled": true,
-                  "id": "motion",
-                  "row": 6,
-                  "rowspan": 2
+                  "id": "favorite_macro:6",
+                  "row": 5,
+                  "rowspan": 3
                 },
                 {
                   "col": 3,
                   "colspan": 3,
+                  "config": {
+                    "icon": "sync",
+                    "macro": "Lights_Auto",
+                    "require_confirmation": false
+                  },
                   "enabled": true,
-                  "id": "macros",
-                  "row": 6,
-                  "rowspan": 2
+                  "id": "favorite_macro:7",
+                  "row": 5,
+                  "rowspan": 3
                 },
                 {
                   "col": 6,
                   "colspan": 3,
+                  "config": {
+                    "icon": "light_off",
+                    "macro": "Lights_Off",
+                    "require_confirmation": false
+                  },
                   "enabled": true,
-                  "id": "gcode_console",
-                  "row": 6,
-                  "rowspan": 2
+                  "id": "favorite_macro:8",
+                  "row": 5,
+                  "rowspan": 3
                 },
                 {
                   "col": 9,
                   "colspan": 3,
                   "enabled": true,
                   "id": "led_controls",
-                  "row": 6,
-                  "rowspan": 2
+                  "row": 5,
+                  "rowspan": 3
                 }
               ]
             },
@@ -860,50 +936,26 @@
                   "enabled": true,
                   "id": "maintenance",
                   "row": 0,
-                  "rowspan": 2
+                  "rowspan": 5
+                },
+                {
+                  "col": 0,
+                  "colspan": 7,
+                  "enabled": true,
+                  "id": "print_stats",
+                  "row": 5,
+                  "rowspan": 3
                 },
                 {
                   "col": 7,
                   "colspan": 5,
-                  "enabled": true,
-                  "id": "host_health",
-                  "row": 2,
-                  "rowspan": 3
-                },
-                {
-                  "col": 0,
-                  "colspan": 3,
-                  "enabled": true,
-                  "id": "firmware_restart",
-                  "row": 5,
-                  "rowspan": 3
-                },
-                {
-                  "col": 3,
-                  "colspan": 3,
-                  "enabled": true,
-                  "id": "shutdown",
-                  "row": 5,
-                  "rowspan": 3
-                },
-                {
-                  "col": 6,
-                  "colspan": 3,
                   "config": {
                     "icon": "wrench",
                     "macro": "Lube_Leadscrews",
-                    "require_confirmation": true
+                    "require_confirmation": false
                   },
                   "enabled": true,
                   "id": "favorite_macro:5",
-                  "row": 5,
-                  "rowspan": 3
-                },
-                {
-                  "col": 9,
-                  "colspan": 3,
-                  "enabled": true,
-                  "id": "network",
                   "row": 5,
                   "rowspan": 3
                 }
