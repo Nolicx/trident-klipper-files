@@ -94,7 +94,7 @@ Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first
 | `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
 | `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | asks first whether the bed is empty; `CYCLES=`, `SPEED=` |
 | `CG28` | `macros/_motion.cfg` | home only what is not homed yet |
-| `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary, P3 exhaust; `M107` without P = all three |
+| `M106`, `M107` | `components/fans.cfg` | P0 part cooling, P2 auxiliary; `M107` without P = both |
 | `M109`, `M190` | `macros/misc.cfg` | wait until -2/+5 °C instead of the exact value |
 | `LIGHTS_AUTO`, `LIGHTS_WHITE`, `LIGHTS_OFF` | `macros/lighting_control.cfg` | all lights: automatic, work light, off. White and off stay until `LIGHTS_AUTO` or the next print |
 | `CASE_LIGHT_*` | `components/leds/case_lights.cfg` | case light on, off, toggle |
@@ -120,7 +120,6 @@ SET_GCODE_VARIABLE MACRO=_BRUSH VARIABLE=wipe_spd VALUE=180
 |---|---|
 | `hotend_fan`, `part_cooling` | printhead file; hotend fan above 40 °C |
 | `auxiliary` | `M106 P2`, chamber heatsoak |
-| `exhaust_fan` | `M106 P3`, manual; `PRINT_START` and `PRINT_END` switch it off, a pause does not |
 | `nevermore` | on for beds above 90 °C, runs 2 min longer than the print |
 | `electronics_bay_fan` | curve over the CB1 temperature |
 | `stepper_driver_fan` | while a stepper is active |

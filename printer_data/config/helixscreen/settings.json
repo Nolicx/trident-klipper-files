@@ -247,11 +247,10 @@
       "extra_sensors": {},
       "fans": {
         "chamber": "fan_generic nevermore",
-        "exhaust": "fan_generic exhaust_fan",
+        "exhaust": "",
         "hotend": "",
         "names": {
           "fan_generic auxiliary": "Aux",
-          "fan_generic exhaust_fan": "Exhaust",
           "fan_generic nevermore": "Nevermore",
           "fan_generic part_cooling": "Part",
           "heater_fan hotend_fan": "Hotend"
@@ -272,7 +271,6 @@
             "heater_fan hotend_fan",
             "fan_generic part_cooling",
             "fan_generic nevermore",
-            "fan_generic exhaust_fan",
             "temperature_fan electronics_bay_fan",
             "controller_fan stepper_driver_fan",
             "fan_generic auxiliary"
@@ -293,7 +291,7 @@
             "temperature_sensor System on a Chip",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-24T13:30:42Z"
+          "timestamp": "2026-12-29T19:22:56Z"
         },
         "optional": []
       },
@@ -453,7 +451,7 @@
                 },
                 {
                   "col": 0,
-                  "colspan": 3,
+                  "colspan": 4,
                   "config": {
                     "led": "output_pin caselight"
                   },
@@ -463,27 +461,16 @@
                   "rowspan": 2
                 },
                 {
-                  "col": 3,
-                  "colspan": 3,
-                  "config": {
-                    "fan": "fan_generic exhaust_fan"
-                  },
-                  "enabled": true,
-                  "id": "fan:9",
-                  "row": 6,
-                  "rowspan": 2
-                },
-                {
-                  "col": 6,
-                  "colspan": 3,
+                  "col": 4,
+                  "colspan": 4,
                   "enabled": true,
                   "id": "notifications",
                   "row": 6,
                   "rowspan": 2
                 },
                 {
-                  "col": 9,
-                  "colspan": 3,
+                  "col": 8,
+                  "colspan": 4,
                   "enabled": true,
                   "id": "shutdown",
                   "row": 6,
@@ -812,7 +799,7 @@
                 },
                 {
                   "col": 0,
-                  "colspan": 3,
+                  "colspan": 4,
                   "config": {
                     "fan": "fan_generic nevermore"
                   },
@@ -822,19 +809,8 @@
                   "rowspan": 2
                 },
                 {
-                  "col": 3,
-                  "colspan": 3,
-                  "config": {
-                    "fan": "fan_generic exhaust_fan"
-                  },
-                  "enabled": true,
-                  "id": "fan:2",
-                  "row": 3,
-                  "rowspan": 2
-                },
-                {
-                  "col": 6,
-                  "colspan": 3,
+                  "col": 4,
+                  "colspan": 4,
                   "config": {
                     "fan": "fan_generic auxiliary"
                   },
@@ -844,8 +820,8 @@
                   "rowspan": 2
                 },
                 {
-                  "col": 9,
-                  "colspan": 3,
+                  "col": 8,
+                  "colspan": 4,
                   "config": {
                     "fan": "fan_generic part_cooling"
                   },
