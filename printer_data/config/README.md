@@ -140,6 +140,20 @@ SET_GCODE_VARIABLE MACRO=_BRUSH VARIABLE=wipe_spd VALUE=180
 | [HelixScreen](https://github.com/prestonbrown/helixscreen) | `helixscreen/` | touch display |
 | [ukam](https://github.com/fbeauKmi/update_klipper_and_mcus) | `ukam/` | updates Kalico and the MCU firmware |
 
+## Host
+
+Changes on the CB1 outside this folder. The GitHub backup does not contain them, they are gone after a reinstallation.
+
+| What | Where |
+|---|---|
+| Addresses under which Mainsail may be opened. Moonraker does not start without this file | `~/printer_data/private/moonraker.conf`, template in `moonraker.conf` |
+| CPU clock fixed at maximum. HelixScreen reads the Wi-Fi state from a cache, its polling had started a network search every 34 s | `~/vt-laufzeit/install.sh` (sudo) |
+| NetworkManager ignores the unused second interface `wlan1`, it had searched there every 2 minutes | `~/vt-laufzeit/wlan1.sh` (sudo) |
+| Wi-Fi tied to one access point, otherwise some boots search every 30 s. New router: `remove`, then run it again | `~/vt-laufzeit/wlan-fest.sh` |
+| `config_backups/` left out of the GitHub backup | `~/klipper-backup/.env` |
+
+Every network search cuts the printer off for 1.5 s. The header of each script gives the details, `remove` as argument undoes it.
+
 ## Updates
 
 - **Kalico only with `~/ukam/ukam.sh`**, it also flashes the MCUs. Never "Recover" or "Repair" for klipper in Mainsail: that installs mainline Klipper over Kalico.
