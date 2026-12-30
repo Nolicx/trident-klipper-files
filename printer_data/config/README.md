@@ -10,11 +10,13 @@ This file describes the structure. Values, measurements and their history are in
 | Part | |
 |---|---|
 | Mainboard | BTT Manta M8P v2.0 with CB1, also USB-CAN bridge |
-| Toolhead board | BTT EBB SB2209 (RP2040, CAN), on-board ADXL345 (`components/toolhead/board_*.cfg`) |
+| Toolhead board | BTT EBB36 Gen 2 (CAN), on-board LIS2DW (`components/toolhead/board_*.cfg`) |
 | Printhead | DownDraft on the Chariot carriage (`components/toolhead/`) |
-| Probe | Cartographer V4 on CAN, also the Z endstop, not calibrated yet (`components/probe/`) |
-| X/Y homing | impact detection with the accelerometer of the toolhead board (accel_homing), no switches |
-| Rear row | nozzle brush, purge bucket = park position, probe dock (`components/brush/`) |
+| Probe | Cartographer V4 on CAN, also the Z endstop, scan only for now (`components/probe/`) |
+| X/Y homing | impact detection with the accelerometer of the Cartographer (accel_homing), no switches |
+| Rear row | nozzle brush, purge bucket = park position (`components/brush/`) |
+
+**Speeds, accelerations and bed lifts outside prints:** one block in `[constants]` at the top of `printer.cfg`.
 
 ## Folder layout
 
@@ -87,7 +89,7 @@ Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first
 | `PAUSE`, `RESUME`, `CANCEL_PRINT`, `M600` | `macros/print/pause_resume.cfg` | fans, temperatures and position are saved and restored; hotend off after 15 min of pause |
 | `_SQUIGGLY_PURGE` | `macros/print/squiggly_purge.cfg` | adaptive purge line (after [mjonuschat](https://github.com/mjonuschat/voron-mods/tree/main/Squiggly%20Purge)) |
 | `PARK` | `components/brush/park.cfg` | over the purge bucket; homes X/Y if needed |
-| `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | wipe and scrub; `PURGE=<mm>`, `CLEAN=<°C>`, `RETURN=<0\|1>` |
+| `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | wipe and scrub, ends on the park position; `PURGE=<mm>`, `CLEAN=<°C>`, `RETURN=<0\|1>` |
 | `LOAD_FILAMENT`, `UNLOAD_FILAMENT` | `macros/filament.cfg` | optional `TEMP=`; otherwise the nozzle target if one is set, else the temperature of the last print. Without a print the hotend goes off after 10 min |
 | `CALIBRATE_Z_OFFSET` | `components/probe/<probe>.cfg` | paper test at the temperature Z is homed at |
 | `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
@@ -161,8 +163,7 @@ Every network search cuts the printer off for 1.5 s. The header of each script g
 ## To Do
 
 - **Kopf und Probe neu einmessen:** Endstops, Dock, `z_offset`, Z-Tilt und Input Shaper stammen noch vom Stealthburner (siehe CHECKLIST in `printer.cfg`, `components/toolhead/downdraft.cfg`).
-- **EBB SB2209 gegen EBB36 Gen 2 tauschen:** `components/toolhead/board_ebb36_gen2.cfg` liegt vorbereitet, ist aber nicht eingebunden. Verdrahtung, Jumper und Ablauf stehen in der Datei. Löst auch den nicht schaltbaren Hotend-Lüfter.
-- **Cartographer V4 in Betrieb nehmen:** seit 29.12.2026 eingebunden (`components/probe/cartographer.cfg`), noch nicht kalibriert. `G28 Z` und `PRINT_START` sind bis dahin gesperrt. Die offenen Schritte stehen im Kopf der Datei.
+- **Cartographer V4:** seit 29.12.2026 eingebunden, Scan kalibriert. Sitzt noch zu hoch, darum `use_touch: False` (`components/probe/cartographer.cfg`). Nach dem neuen Halter Scan und Touch neu kalibrieren.
 - **LEDs des DownDraft:** eigene Datei in `components/leds/` nach dem Muster in `macros/lighting_control.cfg`, bis dahin läuft die vom Stealthburner als Platzhalter.
 - **PID-Profile für das Bett** (der Extruder braucht keine, er läuft mit MPC):
   1. `PID_CALIBRATE HEATER=heater_bed TARGET=60` → `PID_PROFILE SAVE=pla HEATER=heater_bed`
