@@ -12,7 +12,7 @@ This file describes the structure. Values, measurements and their history are in
 | Mainboard | BTT Manta M8P v2.0 with CB1, also USB-CAN bridge |
 | Toolhead board | BTT EBB SB2209 (RP2040, CAN), on-board ADXL345 (`components/toolhead/board_*.cfg`) |
 | Printhead | DownDraft on the Chariot carriage (`components/toolhead/`) |
-| Probe | PCB Klicky, dock in the rear row, also the Z endstop (`components/probe/`) |
+| Probe | Cartographer V4 on CAN, also the Z endstop, not calibrated yet (`components/probe/`) |
 | X/Y homing | impact detection with the accelerometer of the toolhead board (accel_homing), no switches |
 | Rear row | nozzle brush, purge bucket = park position, probe dock (`components/brush/`) |
 
@@ -44,7 +44,7 @@ moonraker.conf  crowsnest.conf  wobblescope.toml  helixscreen/  ukam/
 
 - **One value, one place.** Values used by several files are in `[constants]` in `printer.cfg`. A value that only one part needs sits in that part's file. Settings are only in the files, nothing overrides them at runtime.
 - **Exchangeable parts have a contract.** Toolhead board, printhead and probe are one include line each, plus what belongs to the part itself (CAN uuid, firmware, saved calibration values): the steps are in the header of its file. What such a file must define is listed in the header of `components/toolhead/common.cfg` and `components/probe/common.cfg`. Nothing outside the probe file depends on which probe is fitted. Pins of the toolhead board have names (`EBBCan:HOTEND_HEATER`), only the board file knows the real ones.
-- **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `G28`, `PARK`, `CLEAN_NOZZLE`, `_SQUIGGLY_PURGE` and `TEST_SPEED` respect it; homing and `TEST_SPEED` also use the endstop corner at the back right, away from the dock.
+- **Rear-row rule.** Behind `rear_safe_y` the toolhead moves sideways only inside the brush section. The rule is explained in `components/brush/_variables.cfg`; the limit comes from the probe file, because a dock changes it. `PARK`, `CLEAN_NOZZLE`, `_SQUIGGLY_PURGE` and `TEST_SPEED` respect it. Right of the bucket the row is free since 2026-12-29: `G28` homes X there straight from the park position, always X first, then Y.
 - **Lights: by hand wins.** A colour set in Mainsail, on the display or with `SET_LED` stays until `LIGHTS_AUTO` or the next print. Otherwise the strips show the printer state. Colours and rules are in `macros/lighting_control.cfg`, pin and look of a strip in its file in `components/leds/`.
 - **Buttons check, `_` macros work.** A macro that moves the printer and is meant as a button (`PARK`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`, `LUBE_LEADSCREWS`, ...) refuses while a print is running (`_ONLY_WHEN_IDLE` in `macros/misc.cfg`). The work is in the version with the underscore, which the print macros call directly (`_PARK`, `_CLEAN_NOZZLE`). Mainsail and the display hide names with a leading underscore.
 - **Base first, special later.** Klipper merges sections with the same name, the last value wins without a warning. So `printer.cfg` defines the mainboard and the motors first and includes the components afterwards: the probe file adds its part of `[stepper_z]`, and a stray option in `printer.cfg` cannot silently override a component. Only the SAVE_CONFIG block may follow the includes.
@@ -90,7 +90,6 @@ Cancelling during the start: the display's Cancel sends `HEATER_INTERRUPT` first
 | `CLEAN_NOZZLE` | `components/brush/clean_nozzle.cfg` | wipe and scrub; `PURGE=<mm>`, `CLEAN=<°C>`, `RETURN=<0\|1>` |
 | `LOAD_FILAMENT`, `UNLOAD_FILAMENT` | `macros/filament.cfg` | optional `TEMP=`; otherwise the nozzle target if one is set, else the temperature of the last print. Without a print the hotend goes off after 10 min |
 | `CALIBRATE_Z_OFFSET` | `components/probe/<probe>.cfg` | paper test at the temperature Z is homed at |
-| `KLICKY_DOCK_TEST` | `components/probe/klicky.cfg` | attach and detach `COUNT` times |
 | `TEST_SPEED` | `macros/speed_test.cfg` | step loss test; `SPEED=`, `ACCEL=`, `ITERATIONS=` |
 | `LUBE_LEADSCREWS` | `macros/maintenance.cfg` | asks first whether the bed is empty; `CYCLES=`, `SPEED=` |
 | `CG28` | `macros/_motion.cfg` | home only what is not homed yet |
@@ -112,7 +111,7 @@ Change a value in the file, then restart. To try one first, set it until the nex
 SET_GCODE_VARIABLE MACRO=_BRUSH VARIABLE=wipe_spd VALUE=180
 ```
 
-`saved_variables.cfg` is not for settings. It holds two values the macros write themselves: `parked_rear`, which `G28` needs (`components/homing.cfg`, do not edit it by hand), and `last_extruder_temp` for `LOAD_FILAMENT`/`UNLOAD_FILAMENT`.
+`saved_variables.cfg` is not for settings. It holds one value the macros write themselves: `last_extruder_temp` for `LOAD_FILAMENT`/`UNLOAD_FILAMENT`.
 
 ## Fans
 
@@ -163,7 +162,7 @@ Every network search cuts the printer off for 1.5 s. The header of each script g
 
 - **Kopf und Probe neu einmessen:** Endstops, Dock, `z_offset`, Z-Tilt und Input Shaper stammen noch vom Stealthburner (siehe CHECKLIST in `printer.cfg`, `components/toolhead/downdraft.cfg`).
 - **EBB SB2209 gegen EBB36 Gen 2 tauschen:** `components/toolhead/board_ebb36_gen2.cfg` liegt vorbereitet, ist aber nicht eingebunden. Verdrahtung, Jumper und Ablauf stehen in der Datei. Löst auch den nicht schaltbaren Hotend-Lüfter.
-- **Klicky gegen Cartographer V4 tauschen:** `components/probe/cartographer.cfg` liegt ebenso bereit. Anschluss per CAN über den EBB36 Gen 2. Ablauf und offene Werte (`TODO`) stehen in der Datei.
+- **Cartographer V4 in Betrieb nehmen:** seit 29.12.2026 eingebunden (`components/probe/cartographer.cfg`), noch nicht kalibriert. `G28 Z` und `PRINT_START` sind bis dahin gesperrt. Die offenen Schritte stehen im Kopf der Datei.
 - **LEDs des DownDraft:** eigene Datei in `components/leds/` nach dem Muster in `macros/lighting_control.cfg`, bis dahin läuft die vom Stealthburner als Platzhalter.
 - **PID-Profile für das Bett** (der Extruder braucht keine, er läuft mit MPC):
   1. `PID_CALIBRATE HEATER=heater_bed TARGET=60` → `PID_PROFILE SAVE=pla HEATER=heater_bed`

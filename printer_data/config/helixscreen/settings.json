@@ -289,9 +289,10 @@
             "temperature_fan electronics_bay_fan",
             "temperature_sensor Microcontroller Unit",
             "temperature_sensor System on a Chip",
-            "temperature_sensor Chamber"
+            "temperature_sensor Chamber",
+            "temperature_sensor cartographer_coil"
           ],
-          "timestamp": "2026-12-29T20:21:05Z"
+          "timestamp": "2026-12-29T22:06:36Z"
         },
         "optional": []
       },
