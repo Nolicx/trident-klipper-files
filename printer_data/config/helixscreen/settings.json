@@ -12,7 +12,7 @@
     "drm_device": "",
     "gcode_3d_rate": {
       "board": "unknown/4c/0bm/800x480/32bpp",
-      "rate": 849.7936401367188,
+      "rate": 1020.7471313476563,
       "version": "1.1.5 (7304fe2)"
     },
     "gcode_render_mode": 0,
@@ -104,50 +104,6 @@
       },
       {
         "phases": {
-          "BED_MESH": 121,
-          "CLEANING": 22,
-          "HOMING": 3
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797080637,
-        "total": 482,
-        "window": 1
-      },
-      {
-        "phases": {
-          "BED_MESH": 122,
-          "CLEANING": 22,
-          "HOMING": 83
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797090142,
-        "total": 820,
-        "window": 1
-      },
-      {
-        "phases": {
-          "BED_MESH": 121,
-          "CLEANING": 22,
-          "HOMING": 17
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797155741,
-        "total": 677,
-        "window": 1
-      },
-      {
-        "phases": {
-          "BED_MESH": 125,
-          "CLEANING": 22,
-          "HOMING": 17
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797159754,
-        "total": 496,
-        "window": 1
-      },
-      {
-        "phases": {
           "BED_MESH": 123,
           "CLEANING": 22,
           "HOMING": 99
@@ -234,14 +190,75 @@
         "timestamp": 1798623137,
         "total": 322,
         "window": 1
+      },
+      {
+        "heating": 297,
+        "phases": {
+          "BED_MESH": 10,
+          "CLEANING": 12,
+          "HOMING": 26,
+          "PURGING": 13,
+          "QGL": 21,
+          "SOAKING": 112
+        },
+        "temp_bucket": 2,
+        "timestamp": 1798637616,
+        "total": 418,
+        "window": 1
+      },
+      {
+        "heating": 223,
+        "phases": {
+          "BED_MESH": 8,
+          "CLEANING": 12,
+          "HOMING": 17,
+          "PURGING": 13,
+          "QGL": 21,
+          "SOAKING": 6
+        },
+        "temp_bucket": 2,
+        "timestamp": 1798642082,
+        "total": 304,
+        "window": 1
+      },
+      {
+        "heating": 374,
+        "phases": {
+          "BED_MESH": 8,
+          "CLEANING": 12,
+          "HOMING": 17,
+          "PURGING": 13,
+          "QGL": 21,
+          "SOAKING": 49
+        },
+        "temp_bucket": 2,
+        "timestamp": 1798647983,
+        "total": 464,
+        "window": 1
+      },
+      {
+        "heating": 350,
+        "phases": {
+          "BED_MESH": 8,
+          "CLEANING": 12,
+          "HOMING": 16,
+          "PURGING": 13,
+          "QGL": 21,
+          "SOAKING": 180
+        },
+        "skipped": [],
+        "temp_bucket": 2,
+        "timestamp": 1798652233,
+        "total": 463,
+        "window": 1
       }
     ]
   },
   "printers": {
     "default": {
       "bed_occupancy": {
-        "last_occupied": "{\"filename\":\"DIN_Mount-bz_ABS_10m9s.gcode\",\"job_id\":\"000502\",\"object_height\":7.6,\"start_time\":1798622815.2028184}",
-        "outlines": "{\"filename\":\"DIN_Mount-bz_ABS_10m9s.gcode\",\"objects\":[[[119.0,145.9],[119.3,144.2],[120.2,142.7],[120.9,142.0],[121.8,141.4],[123.5,141.0],[176.8,141.0],[178.2,141.4],[179.3,142.2],[180.2,143.2],[180.8,144.5],[181.0,145.9],[181.0,154.8],[180.6,156.2],[179.6,157.6],[178.2,158.6],[176.5,159.0],[123.2,159.0],[121.8,158.6],[120.7,157.8],[119.8,156.8],[119.2,155.5],[119.0,154.1],[119.0,145.9]]]}"
+        "last_occupied": "{\"filename\":\"panel-latch-2020-3_5mm-voron-logo_ABS_58m8s.gcode\",\"job_id\":\"000507\",\"object_height\":17.6,\"start_time\":1798651771.9868007}",
+        "outlines": "{\"filename\":\"panel-latch-2020-3_5mm-voron-logo_ABS_58m8s.gcode\",\"objects\":[[[162.0,172.3],[162.3,171.4],[166.7,166.2],[171.0,162.3],[171.6,162.0],[197.0,162.0],[197.6,162.1],[202.3,166.2],[206.7,171.3],[206.9,171.8],[207.0,188.2],[206.9,188.8],[206.3,189.5],[205.5,189.8],[163.5,189.8],[162.9,189.6],[162.3,189.1],[162.0,188.3],[162.0,172.3]],[[162.0,120.5],[162.3,119.6],[166.7,114.5],[171.0,110.6],[171.6,110.3],[197.0,110.3],[197.6,110.4],[202.3,114.5],[206.7,119.5],[206.9,120.0],[207.0,136.5],[206.9,137.1],[206.3,137.8],[205.5,138.0],[163.5,138.0],[162.9,137.9],[162.3,137.4],[162.0,136.6],[162.0,120.5]],[[93.0,172.3],[93.3,171.4],[97.7,166.2],[102.0,162.3],[102.6,162.0],[128.0,162.0],[128.6,162.1],[133.3,166.2],[137.7,171.3],[137.9,171.8],[138.0,188.2],[137.9,188.8],[137.3,189.5],[136.5,189.8],[94.5,189.8],[93.9,189.6],[93.3,189.1],[93.0,188.3],[93.0,172.3]],[[93.0,120.5],[93.3,119.6],[97.7,114.5],[102.0,110.6],[102.6,110.3],[128.0,110.3],[128.6,110.4],[133.3,114.5],[137.7,119.5],[137.9,120.0],[138.0,136.5],[137.9,137.1],[137.3,137.8],[136.5,138.0],[94.5,138.0],[93.9,137.9],[93.3,137.4],[93.0,136.6],[93.0,120.5]]]}"
       },
       "default_macros": {
         "cooldown": "SET_HEATER_TEMPERATURE HEATER=extruder TARGET=0\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=0",
@@ -310,7 +327,7 @@
             "temperature_sensor Chamber",
             "temperature_sensor cartographer_coil"
           ],
-          "timestamp": "2026-12-30T09:50:04Z"
+          "timestamp": "2026-12-30T14:39:12Z"
         },
         "optional": []
       },
@@ -386,20 +403,20 @@
           "filter": {
             "interval_h": 200,
             "notified": true,
-            "used_h": 676.555833333364
+            "used_h": 680.5147222225194
           },
           "nozzle": {
             "interval_h": 500,
             "notified": true,
-            "used_h": 676.555833333364
+            "used_h": 680.5147222225194
           },
           "rails": {
             "interval_h": 300,
             "notified": true,
-            "used_h": 676.555833333364
+            "used_h": 680.5147222225194
           }
         },
-        "total_h": 676.555833333364
+        "total_h": 680.5147222225194
       },
       "moonraker_api_key": false,
       "moonraker_host": "127.0.0.1",
@@ -984,10 +1001,10 @@
   "thermal": {
     "rates": {
       "extruder": {
-        "heat_rate": 0.6533175110816956
+        "heat_rate": 0.6100392937660217
       },
       "heater_bed": {
-        "heat_rate": 3.6499710083007813
+        "heat_rate": 7.01763391494751
       }
     }
   },
